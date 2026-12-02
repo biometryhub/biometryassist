@@ -70,53 +70,6 @@ Instead, even assuming the residuals follow a two-dimensional AR1 process, we wi
 <!-- However, even if our data follow a separable two-dimensional autoregressive process, we will not observe something exactly like the theoretical variogram, because the sample variogram has increasing variance across row and column lags [NEED CITATION/MORE DETAILS?]. -->
 <!-- Instead, even assuming the residuals follow a two-dimensional AR1 process, we will observe the variogram increasing to a plateau and then randomly oscillating around it.  -->
 
-<!-- To provide an example of the sort of sample variograms we would like to see, the following four plots show data that has been simulated based on a two-dimensional AR1 process with the same correlation coefficients as the theoretical variogram above. -->
-<!-- As we can observe, they differ considerably from the theoretical variogram and from each other. -->
-
-<!-- ```{r, echo = FALSE, message = FALSE, warning = FALSE, results = 'hide'} -->
-<!-- # this needs to be checked -->
-
-<!-- # set a seed here for consistent output -->
-<!-- set.seed(2026) -->
-
-<!-- simulated_plots <- list() -->
-<!-- for (k in 1:4){ -->
-<!--   phi_row <- 0.6 # set autoregressive parameter for rows -->
-<!--   phi_col <- 0.4 # set autoregressive parameter for columns -->
-<!--   n_rows <- 14 -->
-<!--   n_cols <- 10 -->
-<!--   res.df <- matrix(nrow = n_rows, ncol = n_cols) # initialise -->
-<!--   res.df[1,1] <- rnorm(1) -->
-<!--   # build out first row: -->
-<!--   for (j in 2:n_cols){ -->
-<!--     res.df[1,j] <- phi_col*res.df[1,j-1] + rnorm(1) -->
-<!--   } -->
-<!--   # build out first col: -->
-<!--   for (i in 2:n_rows){ -->
-<!--     res.df[i,1] <- phi_row*res.df[i-1,1] + rnorm(1) -->
-<!--   } -->
-<!--   # fill out rest, one col at a time -->
-<!--   for (j in 2:n_cols){ -->
-<!--     for (i in 2:n_rows){ -->
-<!--       res.df[i,j] <- phi_row*res.df[i-1,j] + phi_col*res.df[i,j-1] - phi_row*phi_col*res.df[i-1,j-1] + rnorm(1) -->
-<!--     } -->
-<!--   } -->
-<!--   res.df <- as.data.frame(res.df) -->
-<!--   colnames(res.df) <- 1:ncol(res.df) -->
-<!--   res.df$row <- rownames(res.df) -->
-<!--   res.df <- res.df |>  -->
-<!--     pivot_longer(!row, names_to = "col", values_to = "residual") |> -->
-<!--     mutate(row = factor(row, levels = paste(1:n_rows)), col = factor(col, levels = paste(1:n_cols))) |> -->
-<!--     arrange(row, col) -->
-<!--   # heat_map(res.df, value = residual, x_axis = row, y_axis = col) -->
-<!--   sim.mod <- asreml(fixed = residual ~ 1,  -->
-<!--                     residual = ~ar1(row):ar1(col),  -->
-<!--                     data = res.df) -->
-<!--   simulated_plots[[k]] <- variogram(sim.mod)[[1]] -->
-<!-- } -->
-<!-- (simulated_plots[[1]] + simulated_plots[[2]]) / (simulated_plots[[3]] + simulated_plots[[4]]) -->
-<!-- ``` -->
-
 After hypothesised spatial effects are included in the model, we inspect the sample variogram again to determine the extent to which the patterns we observed have disappeared.
 Model fitting using the variogram is an iterative process, where the variogram is interpreted at each step.
 Other metrics can also be used to determine the extent to which the model has been improved at each step, such as the results of log-likelihood ratio tests or the Akaike's Information Criterion (AIC) values for the different models.
@@ -348,15 +301,6 @@ besag.asr <- asreml(
 
 # Plot the variograms
 variogram(besag.asr, onepage = TRUE)
-```
-
-```{r, include = FALSE}
-# besag.df |>
-#   heat_map(yield, x_axis = col, y_axis = row, grouping = county)
-
-# besag.df |> 
-#   ggplot(aes(y = yield, x = county)) + 
-#   geom_boxplot()
 ```
 
 Note that you will need a display window large enough to see all six variograms clearly, such as by making the plots pane in RStudio a full-screen window.

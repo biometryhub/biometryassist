@@ -55,53 +55,6 @@ Instead, even assuming the residuals follow a two-dimensional AR1 process, we wi
 <!-- However, even if our data follow a separable two-dimensional autoregressive process, we will not observe something exactly like the theoretical variogram, because the sample variogram has increasing variance across row and column lags [NEED CITATION/MORE DETAILS?]. -->
 <!-- Instead, even assuming the residuals follow a two-dimensional AR1 process, we will observe the variogram increasing to a plateau and then randomly oscillating around it.  -->
 
-<!-- To provide an example of the sort of sample variograms we would like to see, the following four plots show data that has been simulated based on a two-dimensional AR1 process with the same correlation coefficients as the theoretical variogram above. -->
-<!-- As we can observe, they differ considerably from the theoretical variogram and from each other. -->
-
-<!-- ```{r, echo = FALSE, message = FALSE, warning = FALSE, results = 'hide'} -->
-<!-- # this needs to be checked -->
-
-<!-- # set a seed here for consistent output -->
-<!-- set.seed(2026) -->
-
-<!-- simulated_plots <- list() -->
-<!-- for (k in 1:4){ -->
-<!--   phi_row <- 0.6 # set autoregressive parameter for rows -->
-<!--   phi_col <- 0.4 # set autoregressive parameter for columns -->
-<!--   n_rows <- 14 -->
-<!--   n_cols <- 10 -->
-<!--   res.df <- matrix(nrow = n_rows, ncol = n_cols) # initialise -->
-<!--   res.df[1,1] <- rnorm(1) -->
-<!--   # build out first row: -->
-<!--   for (j in 2:n_cols){ -->
-<!--     res.df[1,j] <- phi_col*res.df[1,j-1] + rnorm(1) -->
-<!--   } -->
-<!--   # build out first col: -->
-<!--   for (i in 2:n_rows){ -->
-<!--     res.df[i,1] <- phi_row*res.df[i-1,1] + rnorm(1) -->
-<!--   } -->
-<!--   # fill out rest, one col at a time -->
-<!--   for (j in 2:n_cols){ -->
-<!--     for (i in 2:n_rows){ -->
-<!--       res.df[i,j] <- phi_row*res.df[i-1,j] + phi_col*res.df[i,j-1] - phi_row*phi_col*res.df[i-1,j-1] + rnorm(1) -->
-<!--     } -->
-<!--   } -->
-<!--   res.df <- as.data.frame(res.df) -->
-<!--   colnames(res.df) <- 1:ncol(res.df) -->
-<!--   res.df$row <- rownames(res.df) -->
-<!--   res.df <- res.df |>  -->
-<!--     pivot_longer(!row, names_to = "col", values_to = "residual") |> -->
-<!--     mutate(row = factor(row, levels = paste(1:n_rows)), col = factor(col, levels = paste(1:n_cols))) |> -->
-<!--     arrange(row, col) -->
-<!--   # heat_map(res.df, value = residual, x_axis = row, y_axis = col) -->
-<!--   sim.mod <- asreml(fixed = residual ~ 1,  -->
-<!--                     residual = ~ar1(row):ar1(col),  -->
-<!--                     data = res.df) -->
-<!--   simulated_plots[[k]] <- variogram(sim.mod)[[1]] -->
-<!-- } -->
-<!-- (simulated_plots[[1]] + simulated_plots[[2]]) / (simulated_plots[[3]] + simulated_plots[[4]]) -->
-<!-- ``` -->
-
 After hypothesised spatial effects are included in the model, we inspect the sample variogram again to determine the extent to which the patterns we observed have disappeared.
 Model fitting using the variogram is an iterative process, where the variogram is interpreted at each step.
 Other metrics can also be used to determine the extent to which the model has been improved at each step, such as the results of log-likelihood ratio tests or the Akaike's Information Criterion (AIC) values for the different models.
@@ -205,15 +158,15 @@ m2 <- asreml(yield ~ gen + lin(row),
 ```
 
 ```
-## ASReml Version 4.2 16/11/2026 22:23:29
+## ASReml Version 4.2 30/11/2026 19:56:14
 ##           LogLik        Sigma2     DF     wall
-##  1     -742.1896      37392.58    124   22:23:29
-##  2     -732.6288      34187.13    124   22:23:29
-##  3     -725.6024      35433.58    124   22:23:29
-##  4     -723.3242      39758.19    124   22:23:29
-##  5     -722.8578      43918.28    124   22:23:29
-##  6     -722.8311      45103.99    124   22:23:29
-##  7     -722.8293      45402.24    124   22:23:29
+##  1     -742.1896      37392.58    124   19:56:14
+##  2     -732.6288      34187.13    124   19:56:14
+##  3     -725.6024      35433.58    124   19:56:14
+##  4     -723.3242      39758.19    124   19:56:14
+##  5     -722.8578      43918.28    124   19:56:14
+##  6     -722.8311      45103.99    124   19:56:14
+##  7     -722.8293      45402.24    124   19:56:14
 ```
 
 
@@ -233,11 +186,11 @@ wald(m2, denDF = 'default')$Wald
 ```
 
 ```
-## ASReml Version 4.2 16/11/2026 22:23:29
+## ASReml Version 4.2 30/11/2026 19:56:15
 ##           LogLik        Sigma2     DF     wall
-##  1     -722.8292      45477.53    124   22:23:29
-##  2     -722.8292      45483.67    124   22:23:29
-##  3     -722.8292      45498.58    124   22:23:29
+##  1     -722.8292      45477.53    124   19:56:15
+##  2     -722.8292      45483.67    124   19:56:15
+##  3     -722.8292      45498.58    124   19:56:15
 ```
 
 ```
@@ -264,15 +217,15 @@ m3 <- asreml(yield ~ gen + lin(row),
 ```
 
 ```
-## ASReml Version 4.2 16/11/2026 22:23:29
+## ASReml Version 4.2 30/11/2026 19:56:15
 ##           LogLik        Sigma2     DF     wall
-##  1     -732.1524      30074.69    124   22:23:29
-##  2     -726.0563      27937.51    124   22:23:29
-##  3     -721.1006      27164.63    124   22:23:29  (  1 restrained)
-##  4     -719.0413      27084.45    124   22:23:29  (  1 restrained)
-##  5     -718.5305      26184.63    124   22:23:29  (  1 restrained)
-##  6     -718.4968      25864.68    124   22:23:29  (  1 restrained)
-##  7     -718.4965      25831.41    124   22:23:29  (  1 restrained)
+##  1     -732.1524      30074.69    124   19:56:15
+##  2     -726.0563      27937.51    124   19:56:15
+##  3     -721.1006      27164.63    124   19:56:15  (  1 restrained)
+##  4     -719.0413      27084.45    124   19:56:15  (  1 restrained)
+##  5     -718.5305      26184.63    124   19:56:15  (  1 restrained)
+##  6     -718.4968      25864.68    124   19:56:15  (  1 restrained)
+##  7     -718.4965      25831.41    124   19:56:15  (  1 restrained)
 ```
 
 
@@ -309,15 +262,15 @@ m4 <- asreml(yield ~ gen + lin(row),
 ```
 
 ```
-## ASReml Version 4.2 16/11/2026 22:23:30
+## ASReml Version 4.2 30/11/2026 19:56:15
 ##           LogLik        Sigma2     DF     wall
-##  1     -731.8597      28440.58    124   22:23:30
-##  2     -724.4951      25840.73    124   22:23:30
-##  3     -719.0729      25067.17    124   22:23:30
-##  4     -716.8311      25084.41    124   22:23:30  (  1 restrained)
-##  5     -716.2114      24318.66    124   22:23:30  (  1 restrained)
-##  6     -716.1670      23981.65    124   22:23:30  (  1 restrained)
-##  7     -716.1663      23946.58    124   22:23:30  (  1 restrained)
+##  1     -731.8597      28440.58    124   19:56:15
+##  2     -724.4951      25840.73    124   19:56:15
+##  3     -719.0729      25067.17    124   19:56:15
+##  4     -716.8311      25084.41    124   19:56:15  (  1 restrained)
+##  5     -716.2114      24318.66    124   19:56:15  (  1 restrained)
+##  6     -716.1670      23981.65    124   19:56:15  (  1 restrained)
+##  7     -716.1663      23946.58    124   19:56:15  (  1 restrained)
 ```
 
 
@@ -354,11 +307,11 @@ wald(m4, denDF = 'default')$Wald
 ```
 
 ```
-## ASReml Version 4.2 16/11/2026 22:23:31
+## ASReml Version 4.2 30/11/2026 19:56:16
 ##           LogLik        Sigma2     DF     wall
-##  1     -716.1663      23945.45    124   22:23:31
-##  2     -716.1663      23945.44    124   22:23:31
-##  3     -716.1663      23945.43    124   22:23:31
+##  1     -716.1663      23945.45    124   19:56:16
+##  2     -716.1663      23945.44    124   19:56:16
+##  3     -716.1663      23945.43    124   19:56:16
 ```
 
 ```
@@ -465,8 +418,6 @@ variogram(besag.asr, onepage = TRUE)
 ```
 
 ![](figures/variogram-besag-1.png)
-
-
 
 Note that you will need a display window large enough to see all six variograms clearly, such as by making the plots pane in RStudio a full-screen window.
 
