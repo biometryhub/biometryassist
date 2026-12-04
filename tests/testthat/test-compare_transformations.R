@@ -420,7 +420,11 @@ test_that("compare_transformations validates its arguments", {
 	quiet(library(asreml))
 
 	# Power transformations of non-positive values are noted, not errors
-	tr <- compare_transformations(model.asr, trans = c("none", "log"), offset = -1000)
+	tr <- compare_transformations(
+		model.asr,
+		trans = c("none", "log"),
+		offset = -1000
+	)
 	logt <- tr$comparison[tr$comparison$transformation == "log", ]
 	expect_match(logt$note, "positive")
 	expect_equal(tr$suggested, "none")

@@ -322,7 +322,9 @@ compare_transformations <- function(
 	# Data-integrity check: the untransformed refit should reproduce the
 	# original REML loglik when the original response was untransformed
 	none <- comparison[comparison$transformation == "none", ]
-	if (is.name(fixed[[2]]) && isTRUE(model.obj$converge) && isTRUE(none$converge)) {
+	if (
+		is.name(fixed[[2]]) && isTRUE(model.obj$converge) && isTRUE(none$converge)
+	) {
 		if (abs(none$loglik - model.obj$loglik) > 0.01) {
 			warning(
 				"The log-likelihood with no transformation (",
@@ -382,7 +384,14 @@ compare_transformations <- function(
 #' The standard set of transformations: those supported by
 #' multiple_comparisons(). Expanded from the "default" keyword in `trans`.
 #' @noRd
-default_transformations <- c("none", "sqrt", "log", "inverse", "logit", "arcsin")
+default_transformations <- c(
+	"none",
+	"sqrt",
+	"log",
+	"inverse",
+	"logit",
+	"arcsin"
+)
 
 #' Parse the trans argument into transformation specifications
 #'
@@ -436,7 +445,12 @@ trans_specs <- function(trans) {
 		)
 	}
 	if (!"none" %in% labels) {
-		none <- list(label = "none", type = "power", lambda = 1, from_default = FALSE)
+		none <- list(
+			label = "none",
+			type = "power",
+			lambda = 1,
+			from_default = FALSE
+		)
 		specs <- c(list(none), specs)
 	}
 	return(specs)
@@ -1024,7 +1038,9 @@ autoplot.compare_transformations <- function(object, ...) {
 	lo <- if (is.na(ci[1])) rng[1] else ci[1]
 	hi <- if (is.na(ci[2])) rng[2] else ci[2]
 
-	named_pw <- tab[!is.na(tab$lambda) & tab$lambda >= rng[1] & tab$lambda <= rng[2], ]
+	named_pw <- tab[
+		!is.na(tab$lambda) & tab$lambda >= rng[1] & tab$lambda <= rng[2],
+	]
 	other <- tab[is.na(tab$lambda), ]
 
 	p <- ggplot2::ggplot(

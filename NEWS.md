@@ -3,6 +3,7 @@
 ## Major Changes
 
 - New function `export_comparisons_to_excel()` to save the results of `multiple_comparisons()`, `pairwise_comparisons()` and `reference_comparisons()` to an Excel workbook, one sheet per call. The workbook is created if it doesn't exist and is otherwise updated in place, replacing any sheet of the same name. (#209)
+- New vignette describing variograms and how to interpret them, thanks to @William-Pincombe (#11)
 
 ## Bug Fixes
 
