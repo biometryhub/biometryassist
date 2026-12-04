@@ -94,7 +94,7 @@ The package supports two main workflows:
 - `heat_map()` — spatial heat maps of trial data or residuals
 - `variogram()` — spatial variograms for ASReml-R models
 
-The package optionally enhances the commercial [ASReml-R](https://vsni.co.uk/software/asreml-r) package. If you have a licence, `install_asreml()` and `update_asreml()` make it easy to install and keep up to date.
+The package optionally enhances the commercial [ASReml-R](https://vsni.co.uk/software/asreml-r/) package. If you have a licence, `install_asreml()` and `update_asreml()` make it easy to install and keep up to date.
 
 For details on recent changes, see [NEWS.md](NEWS.md).
 
