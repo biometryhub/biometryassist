@@ -31,6 +31,7 @@ Authors:
 Other contributors:
 \itemize{
   \item Michael Mumford [contributor]
+  \item William Pincombe [contributor]
   \item Adelaide University (https://adelaide.edu.au/) [copyright holder, funder]
   \item Grains Research and Development Corporation (https://grdc.com.au/) [copyright holder, funder]
 }

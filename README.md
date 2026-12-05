@@ -15,7 +15,7 @@ coverage](https://codecov.io/gh/biometryhub/biometryassist/branch/main/graph/bad
 status](https://github.com/biometryhub/biometryassist/workflows/R-CMD-check/badge.svg)](https://github.com/biometryhub/biometryassist/actions)
 [![minimal R
 version](https://img.shields.io/badge/R%3E%3D-4.1.0-6666ff.svg)](https://cran.r-project.org/)
-[![packageversion](https://img.shields.io/badge/Package%20version-1.5.1-orange.svg?style=flat-square)](https://github.com/biometryhub/biometryassist/commits/main)
+[![packageversion](https://img.shields.io/badge/Package%20version-1.5.2-orange.svg?style=flat-square)](https://github.com/biometryhub/biometryassist/commits/main)
 [![Licence](https://img.shields.io/github/license/mashape/apistatus.svg)](https://choosealicense.com/licenses/mit/)
 [![](https://cranlogs.r-pkg.org/badges/biometryassist)](https://cran.r-project.org/package=biometryassist)
 ![Badge](https://hitscounter.dev/api/hit?url=https%3A%2F%2Fbiometryhub.github.io%2Fbiometryassist&label=Hits&icon=arrow-down-circle&color=%23198754)
@@ -94,7 +94,7 @@ The package supports two main workflows:
 - `variogram()` — spatial variograms for ASReml-R models
 
 The package optionally enhances the commercial
-[ASReml-R](https://vsni.co.uk/software/asreml-r) package. If you have a
+[ASReml-R](https://vsni.co.uk/software/asreml-r/) package. If you have a
 licence, `install_asreml()` and `update_asreml()` make it easy to
 install and keep up to date.
 
@@ -157,7 +157,7 @@ citation("biometryassist")
 #>   Assist Design and Analysis of Agronomic Experiments_. Adelaide
 #>   University. doi:10.32614/CRAN.package.biometryassist
 #>   <https://doi.org/10.32614/CRAN.package.biometryassist>. R package
-#>   version 1.5.1, <https://biometryhub.github.io/biometryassist/>.
+#>   version 1.5.2, <https://biometryhub.github.io/biometryassist/>.
 #> 
 #> A BibTeX entry for LaTeX users is
 #> 
@@ -165,7 +165,7 @@ citation("biometryassist")
 #>     title = {{biometryassist}: Functions to Assist Design and Analysis of Agronomic Experiments},
 #>     author = {Sharon Nielsen and Sam Rogers and Annie Conway},
 #>     year = {2026},
-#>     note = {R package version 1.5.1},
+#>     note = {R package version 1.5.2},
 #>     organization = {Adelaide University},
 #>     url = {https://biometryhub.github.io/biometryassist/},
 #>     doi = {10.32614/CRAN.package.biometryassist},
