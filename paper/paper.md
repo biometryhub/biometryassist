@@ -147,9 +147,10 @@ available.
 We designed the package to extend as the R ecosystem evolves. We add
 support for additional model classes in response to user needs, such as
 the recent addition of `lme4` (Bates et al. 2015), `sommer`
-(Covarrubias-Pazaran 2016) and `glmmTMB` ([Brooks et al.]{.nocase} 2017)
-support in `resplot()` and the `*_comparisons()` functions, and will
-continue to do so as new packages are developed and gain traction.
+(Covarrubias-Pazaran 2016) and `glmmTMB` ([Brooks et al.]{.nocase} 2017;
+McGillycuddy et al. 2025) support in `resplot()` and the
+`*_comparisons()` functions, and will continue to do so as new packages
+are developed and gain traction.
 
 # Research impact statement
 
@@ -184,7 +185,7 @@ Adelaide University (formerly the University of Adelaide).
 
 # References {#references .unnumbered}
 
-:::::::::::::::::: {#refs .references .csl-bib-body .hanging-indent}
+::::::::::::::::::: {#refs .references .csl-bib-body .hanging-indent}
 ::: {#ref-Bates2015 .csl-entry}
 Bates, Douglas, Martin Mächler, Ben Bolker, and Steve Walker. 2015.
 "Fitting Linear Mixed-Effects Models Using [lme4]{.nocase}." *Journal of
@@ -244,6 +245,13 @@ Estimated Marginal Means, Aka Least-Squares Means*.
 <https://doi.org/10.32614/CRAN.package.emmeans>.
 :::
 
+::: {#ref-glmmTMB2025 .csl-entry}
+McGillycuddy, Maeve, David I. Warton, Gordana Popovic, and Benjamin M.
+Bolker. 2025. "Parsimoniously Fitting Large Multivariate Random Effects
+in [glmmTMB]{.nocase}." *Journal of Statistical Software* 112 (1):
+1--19. <https://doi.org/10.18637/jss.v112.i01>.
+:::
+
 ::: {#ref-Nielsen2026 .csl-entry}
 Nielsen, Sharon, Sam Rogers, and Annie Conway. 2026.
 *[biometryassist]{.nocase}: Functions to Assist Design and Analysis of
@@ -285,4 +293,4 @@ Extensive System and the Health Impact on the Cow-Calf Pair." *Frontiers
 in Animal Science* 7: 1789660.
 <https://doi.org/10.3389/fanim.2026.1789660>.
 :::
-::::::::::::::::::
+:::::::::::::::::::
