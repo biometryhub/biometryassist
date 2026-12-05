@@ -20,7 +20,8 @@ authors:
   equal-contrib: true
   name: Annie Conway
   orcid: 0009-0003-8385-7615
-bibliography: paper.bib
+bibliography:
+- paper.bib
 date: 2 June 2026
 date-format: D MMMM YYYY
 tags:
@@ -145,9 +146,10 @@ available.
 
 We designed the package to extend as the R ecosystem evolves. We add
 support for additional model classes in response to user needs, such as
-the recent addition of `lme4`, `sommer` and `glmmTMB` support in
-`resplot()` and the `*_comparisons()` functions, and will continue to do
-so as new packages are developed and gain traction.
+the recent addition of `lme4` (Bates et al. 2015), `sommer`
+(Covarrubias-Pazaran 2016) and `glmmTMB` ([Brooks et al.]{.nocase} 2017)
+support in `resplot()` and the `*_comparisons()` functions, and will
+continue to do so as new packages are developed and gain traction.
 
 # Research impact statement
 
@@ -165,12 +167,12 @@ the field of agronomy for which we originally designed it.
 
 # AI usage disclosure
 
-We used Anthropic's Claude to suggest edits improving the clarity and
-flow of text we had drafted, and to assist with some recent refactoring
-of the package's code. In both cases we reviewed all AI-generated or
-AI-edited content, and confirmed the correctness of code changes with
-the package's existing suite of formal unit tests. We take full
-responsibility for the final content of both the software and this
+We used Anthropic's Claude Opus 4.8 model to suggest edits improving the
+clarity and flow of text we had drafted, and to assist with some recent
+refactoring of the package's code. In both cases we reviewed all
+AI-generated or AI-edited content, and confirmed the correctness of code
+changes with the package's existing suite of formal unit tests. We take
+full responsibility for the final content of both the software and this
 paper.
 
 # Acknowledgements
@@ -182,7 +184,7 @@ Adelaide University (formerly the University of Adelaide).
 
 # References {#references .unnumbered}
 
-:::::::::::::::: {#refs .references .csl-bib-body .hanging-indent}
+:::::::::::::::::: {#refs .references .csl-bib-body .hanging-indent}
 ::: {#ref-Bates2015 .csl-entry}
 Bates, Douglas, Martin Mächler, Ben Bolker, and Steve Walker. 2015.
 "Fitting Linear Mixed-Effects Models Using [lme4]{.nocase}." *Journal of
@@ -191,13 +193,26 @@ Statistical Software* 67 (1): 1--48.
 :::
 
 ::: {#ref-Brien2025 .csl-entry}
-Brien, Chris. 2025. *Dae: Functions Useful in the Design and ANOVA of
-Experiments*. <https://doi.org/10.32614/CRAN.package.dae>.
+Brien, Chris. 2025. *[dae]{.nocase}: Functions Useful in the Design and
+ANOVA of Experiments*. <https://doi.org/10.32614/CRAN.package.dae>.
+:::
+
+::: {#ref-Brooks2017 .csl-entry}
+[Brooks, Mollie E., Kasper Kristensen, Koen J. van Benthem, et
+al.]{.nocase} 2017. "[glmmTMB]{.nocase} Balances Speed and Flexibility
+Among Packages for Zero-Inflated Generalized Linear Mixed Modeling."
+*The R Journal* 9 (2): 378--400. <https://doi.org/10.32614/RJ-2017-066>.
+:::
+
+::: {#ref-CovarrubiasPazaran2016 .csl-entry}
+Covarrubias-Pazaran, Giovanny. 2016. "Genome-Assisted Prediction of
+Quantitative Traits Using the R Package [sommer]{.nocase}." *PLoS ONE*
+11 (6): e0156744. <https://doi.org/10.1371/journal.pone.0156744>.
 :::
 
 ::: {#ref-Mendiburu2023 .csl-entry}
-[de Mendiburu, Felipe]{.nocase}. 2023. *Agricolae: Statistical
-Procedures for Agricultural Research*.
+[de Mendiburu, Felipe]{.nocase}. 2023. *[agricolae]{.nocase}:
+Statistical Procedures for Agricultural Research*.
 <https://doi.org/10.32614/CRAN.package.agricolae>.
 :::
 
@@ -224,20 +239,21 @@ Statisticians: A Broken Bridge?" *Scientia Agricola* 73 (6): 505--11.
 :::
 
 ::: {#ref-Lenth2026 .csl-entry}
-Lenth, Russell V., and Julia Piaskowski. 2026. *Emmeans: Estimated
-Marginal Means, Aka Least-Squares Means*.
+Lenth, Russell V., and Julia Piaskowski. 2026. *[emmeans]{.nocase}:
+Estimated Marginal Means, Aka Least-Squares Means*.
 <https://doi.org/10.32614/CRAN.package.emmeans>.
 :::
 
 ::: {#ref-Nielsen2026 .csl-entry}
-Nielsen, Sharon, Sam Rogers, and Annie Conway. 2026. *Biometryassist:
-Functions to Assist Design and Analysis of Agronomic Experiments*.
+Nielsen, Sharon, Sam Rogers, and Annie Conway. 2026.
+*[biometryassist]{.nocase}: Functions to Assist Design and Analysis of
+Agronomic Experiments*.
 <https://doi.org/10.32614/CRAN.package.biometryassist>.
 :::
 
 ::: {#ref-Pinheiro2026 .csl-entry}
-Pinheiro, José, Douglas Bates, and R Core Team. 2026. *Nlme: Linear and
-Nonlinear Mixed Effects Models*.
+Pinheiro, José, Douglas Bates, and R Core Team. 2026. *[nlme]{.nocase}:
+Linear and Nonlinear Mixed Effects Models*.
 <https://doi.org/10.32614/CRAN.package.nlme>.
 :::
 
@@ -250,14 +266,15 @@ Management* 581: 122550. <https://doi.org/10.1016/j.foreco.2025.122550>.
 :::
 
 ::: {#ref-Tanaka2023 .csl-entry}
-Tanaka, Emi. 2023. *Edibble: An r Package to Encapsulate Elements of
-Experimental Designs for Better Planning, Management and Workflow*.
-arXiv:2311.09705. arXiv.
-<https://doi.org/10.32614/CRAN.package.edibble>.
+Tanaka, Emi. 2023. *[edibble]{.nocase}: An R Package to Encapsulate
+Elements of Experimental Designs for Better Planning, Management and
+Workflow*. arXiv:2311.09705. arXiv preprint arXiv:2311.09705; arXiv.
+<https://doi.org/10.48550/arXiv.2311.09705>.
 :::
 
 ::: {#ref-VSNInternational2023 .csl-entry}
-The VSNi Team. 2023. *Asreml: Fits Linear Mixed Models Using REML*.
+The VSNi Team. 2023. *[asreml]{.nocase}: Fits Linear Mixed Models Using
+REML*. VSN International. <https://vsni.co.uk/software/asreml-r>.
 :::
 
 ::: {#ref-wenham2026efficacy .csl-entry}
@@ -268,4 +285,4 @@ Extensive System and the Health Impact on the Cow-Calf Pair." *Frontiers
 in Animal Science* 7: 1789660.
 <https://doi.org/10.3389/fanim.2026.1789660>.
 :::
-::::::::::::::::
+::::::::::::::::::
