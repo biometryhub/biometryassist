@@ -1,15 +1,15 @@
-#' Compare transformations of the response of an ASReml-R model
+#' Compare transformations of the response of a linear (mixed) model
 #'
-#' Refits an `asreml` model under a set of response transformations and
+#' Refits a model under a set of response transformations and
 #' compares their REML log-likelihoods, adjusted so they are comparable across
 #' transformations. Optionally profiles the log-likelihood over a grid of
 #' Box-Cox powers. This gives an objective comparison of transformations (log,
 #' square root, logit, ...) in place of refitting each candidate by hand and
 #' inspecting residual plots.
 #'
-#' @param model.obj A fitted `asreml` model. Its call is re-evaluated with the
-#'   response replaced, so the data and any other objects referenced in the
-#'   call must be findable from `env`.
+#' @param model.obj A fitted model: an `asreml`, `lm` or `aov` object. Its
+#'   call is re-evaluated with the response replaced, so the data and any
+#'   other objects referenced in the call must be findable from `env`.
 #' @param trans The transformations to compare: a character vector, or a list
 #'   whose elements are any of:
 #'   * `"default"`: the standard set, every transformation supported by
@@ -40,10 +40,12 @@
 #'   functions.
 #' @param conf_level Confidence level used for the Box-Cox interval and for
 #'   judging which transformations are distinguishable. Default is `0.95`.
-#' @param max_refits Maximum number of times to restart a non-converged fit
-#'   from its own final parameter values. Default is `5`.
+#' @param max_refits For `asreml` models, the maximum number of times to
+#'   restart a non-converged fit from its own final parameter values. Default
+#'   is `5`.
 #' @param env Environment in which to evaluate the model call. Default is the
 #'   calling environment.
+#' @param ... Not used.
 #'
 #' @details
 #' Log-likelihoods of models fitted to differently transformed responses are
@@ -73,6 +75,10 @@
 #' Rather than the exact maximum, choose an interpretable power inside the
 #' interval: 1 (no transformation) if it is included, otherwise e.g. 0.5
 #' (square root), 0 (log) or -1 (inverse).
+#'
+#' `lm` and `aov` models are compared on their REML log-likelihoods (as
+#' [stats::logLik()] with `REML = TRUE`), refitting with [stats::lm()]. `aov`
+#' models with an `Error()` term are not supported.
 #'
 #' The comparison is only valid if every fit uses the same fixed, random and
 #' residual structures and the same observations. Each transformation is
@@ -131,6 +137,13 @@
 #' @importFrom stats qchisq update
 #' @export
 #'
+#' @examples
+#' # Counts of warp breaks: a square root or log may stabilise the variance
+#' model <- aov(breaks ~ wool * tension, data = warpbreaks)
+#' tr <- compare_transformations(model)
+#' tr
+#' autoplot(tr)
+#'
 #' @examplesIf requireNamespace("asreml", quietly = TRUE)
 #' library(asreml)
 #' dat <- asreml::oats
@@ -162,13 +175,164 @@ compare_transformations <- function(
 	offset = NULL,
 	conf_level = 0.95,
 	max_refits = 5,
-	env = parent.frame()
+	env = parent.frame(),
+	...
 ) {
-	if (!inherits(model.obj, "asreml")) {
-		stop("Only asreml models are supported.", call. = FALSE)
-	}
-	rlang::check_installed("asreml")
+	UseMethod("compare_transformations")
+}
 
+#' @rdname compare_transformations
+#' @export
+compare_transformations.default <- function(model.obj, ...) {
+	stop(
+		"compare_transformations() supports asreml, lm and aov models, not ",
+		"objects of class '",
+		class(model.obj)[1],
+		"'.",
+		call. = FALSE
+	)
+}
+
+#' @rdname compare_transformations
+#' @export
+compare_transformations.asreml <- function(
+	model.obj,
+	trans = "default",
+	power = NULL,
+	offset = NULL,
+	conf_level = 0.95,
+	max_refits = 5,
+	env = parent.frame(),
+	...
+) {
+	# asreml stores its matched call, so arguments are named
+	cl <- model.obj$call
+	check_refit_call(cl)
+	if (!is.null(cl$family)) {
+		stop(
+			"Transformation comparisons only apply to Gaussian models; ",
+			"the model has a family argument.",
+			call. = FALSE
+		)
+	}
+	fixed <- eval(cl$fixed, env)
+	cl$fixed <- stats::update(fixed, .ct_y ~ .)
+	cl$data <- quote(.ct_dat)
+	cl$trace <- FALSE
+
+	# Do what the original fit did. If its call supplied G.param/R.param
+	# (warm starts from update(), or deliberately fixed/constrained
+	# parameters), refit with the model object's own copies, which keep the
+	# constraint codes and don't depend on the call's expression being
+	# findable. Otherwise fit from default starting values.
+	start <- list()
+	for (p in c("G.param", "R.param")) {
+		if (!is.null(cl[[p]])) {
+			nm <- paste0(".ct_", p)
+			start[[nm]] <- model.obj[[p]]
+			cl[[p]] <- as.name(nm)
+		}
+	}
+	if (any(model.obj$vparameters.con == "F")) {
+		warning(
+			"The model has fixed variance parameters, which are held at the ",
+			"same values for every transformation. Fixed variance ratios and ",
+			"correlations are comparable across transformations; fixed ",
+			"variances on the response scale are not.",
+			call. = FALSE
+		)
+	}
+
+	return(compare_refits(
+		dat = eval(model.obj$call$data, env),
+		fixed = fixed,
+		refit = function(d) refit_asreml(cl, d, env, max_refits, start),
+		original_loglik = if (isTRUE(model.obj$converge)) {
+			model.obj$loglik
+		} else {
+			NA_real_
+		},
+		trans = trans,
+		power = power,
+		offset = offset,
+		conf_level = conf_level
+	))
+}
+
+#' @rdname compare_transformations
+#' @export
+compare_transformations.lm <- function(
+	model.obj,
+	trans = "default",
+	power = NULL,
+	offset = NULL,
+	conf_level = 0.95,
+	max_refits = 5,
+	env = parent.frame(),
+	...
+) {
+	if (inherits(model.obj, c("glm", "mlm"))) {
+		stop(
+			"Transformation comparisons only apply to linear models with a ",
+			"single response, not objects of class '",
+			class(model.obj)[1],
+			"'.",
+			call. = FALSE
+		)
+	}
+	cl <- model.obj$call
+	check_refit_call(cl)
+	fixed <- stats::formula(model.obj)
+	cl[[1]] <- quote(stats::lm)
+	cl$formula <- stats::update(fixed, .ct_y ~ .)
+	cl$data <- quote(.ct_dat)
+
+	return(compare_refits(
+		dat = eval(model.obj$call$data, env),
+		fixed = fixed,
+		refit = function(d) refit_lm(cl, d, env),
+		original_loglik = as.numeric(stats::logLik(model.obj, REML = TRUE)),
+		trans = trans,
+		power = power,
+		offset = offset,
+		conf_level = conf_level
+	))
+}
+
+#' Checks shared by the methods that refit the model from its call
+#' @noRd
+check_refit_call <- function(cl) {
+	if (is.null(cl$data)) {
+		stop("The model call must have a data argument.", call. = FALSE)
+	}
+	if (!is.null(cl$subset)) {
+		stop(
+			"Models fitted with a subset argument are not supported. ",
+			"Subset the data before fitting instead.",
+			call. = FALSE
+		)
+	}
+	return(invisible(NULL))
+}
+
+#' Engine-agnostic core of compare_transformations()
+#'
+#' Fits each transformation with `refit`, a function of the data (with the
+#' normalised transformed response in column `.ct_y`) that returns a fit
+#' result as from refit_asreml(), and builds the comparison.
+#' `original_loglik` is the original model's log-likelihood (NA to skip the
+#' check that the untransformed refit reproduces it).
+#' @noRd
+compare_refits <- function(
+	dat,
+	fixed,
+	refit,
+	original_loglik,
+	trans,
+	power,
+	offset,
+	conf_level
+) {
 	specs <- trans_specs(trans)
 	if (!is.null(power)) {
 		if (!is.numeric(power) || anyNA(power) || length(unique(power)) < 3) {
@@ -182,27 +346,6 @@ compare_transformations <- function(
 		power <- sort(unique(power))
 	}
 
-	cl <- match.call(asreml::asreml, model.obj$call)
-	if (is.null(cl$data)) {
-		stop("The model call must have a data argument.", call. = FALSE)
-	}
-	if (!is.null(cl$family)) {
-		stop(
-			"Transformation comparisons only apply to Gaussian models; ",
-			"the model has a family argument.",
-			call. = FALSE
-		)
-	}
-	if (!is.null(cl$subset)) {
-		stop(
-			"Models fitted with a subset argument are not supported. ",
-			"Subset the data before fitting instead.",
-			call. = FALSE
-		)
-	}
-
-	dat <- eval(cl$data, env)
-	fixed <- eval(cl$fixed, env)
 	resp <- trans_response(fixed)
 	y <- dat[[resp]]
 	if (!is.numeric(y)) {
@@ -221,35 +364,6 @@ compare_transformations <- function(
 		stop("offset must be a single finite number.", call. = FALSE)
 	}
 
-	cl[[1]] <- quote(asreml::asreml)
-	cl$fixed <- stats::update(fixed, .ct_y ~ .)
-	cl$data <- quote(.ct_dat)
-	cl$trace <- FALSE
-
-	# Do what the original fit did. If its call supplied G.param/R.param
-	# (warm starts from update(), or deliberately fixed/constrained
-	# parameters), refit with the model object's own copies, which keep the
-	# constraint codes and don't depend on the call's expression being
-	# findable. Otherwise fit from default starting values.
-	start <- list()
-	for (p in c("G.param", "R.param")) {
-		if (!is.null(cl[[p]])) {
-			nm <- paste0(".ct_", p)
-			start[[nm]] <- model.obj[[p]]
-			cl[[p]] <- as.name(nm)
-		}
-	}
-	vc_bound <- as.character(summary(model.obj)$varcomp$bound)
-	if (any(vc_bound == "F")) {
-		warning(
-			"The model has fixed variance parameters, which are held at the ",
-			"same values for every transformation. Fixed variance ratios and ",
-			"correlations are comparable across transformations; fixed ",
-			"variances on the response scale are not.",
-			call. = FALSE
-		)
-	}
-
 	# Fits are cached so a power in both trans and power is fitted once
 	cache <- list()
 	fit_spec <- function(spec) {
@@ -265,7 +379,7 @@ compare_transformations <- function(
 			} else {
 				d <- dat
 				d$.ct_y <- tv$z
-				res <- refit_transformed(cl, d, env, max_refits, start)
+				res <- refit(d)
 			}
 			res$label <- spec$label
 			cache[[key]] <<- res
@@ -322,15 +436,13 @@ compare_transformations <- function(
 	# Data-integrity check: the untransformed refit should reproduce the
 	# original REML loglik when the original response was untransformed
 	none <- comparison[comparison$transformation == "none", ]
-	if (
-		is.name(fixed[[2]]) && isTRUE(model.obj$converge) && isTRUE(none$converge)
-	) {
-		if (abs(none$loglik - model.obj$loglik) > 0.01) {
+	if (is.name(fixed[[2]]) && !is.na(original_loglik) && isTRUE(none$converge)) {
+		if (abs(none$loglik - original_loglik) > 0.01) {
 			warning(
 				"The log-likelihood with no transformation (",
 				round(none$loglik, 3),
 				") differs from the original model's (",
-				round(model.obj$loglik, 3),
+				round(original_loglik, 3),
 				"). Check the data has not changed since fitting, or that the ",
 				"original fit is not at a different local maximum.",
 				call. = FALSE
@@ -624,10 +736,18 @@ trans_failed_fit <- function(note, inapplicable = FALSE) {
 	))
 }
 
-#' Fit one transformed response, restarting from final values until converged
+#' Fit one transformed response with asreml, restarting from final values
+#' until converged
 #' @noRd
-refit_transformed <- function(cl, dat, env, max_refits, start = list()) {
-	fit_env <- list2env(c(list(.ct_dat = dat), start), parent = env)
+refit_asreml <- function(cl, dat, env, max_refits, start = list()) {
+	rlang::check_installed("asreml")
+	# asreml::asreml is bound here, not written into the call, so tests can
+	# stub it (mockery::stub) where asreml isn't installed
+	fit_env <- list2env(
+		c(list(.ct_asreml = asreml::asreml, .ct_dat = dat), start),
+		parent = env
+	)
+	cl[[1]] <- as.name(".ct_asreml")
 	m <- tryCatch(
 		suppressWarnings(eval(cl, fit_env)),
 		error = function(e) NULL
@@ -662,6 +782,29 @@ refit_transformed <- function(cl, dat, env, max_refits, start = list()) {
 		note = if (converge) NA_character_ else "did not converge",
 		inapplicable = FALSE,
 		varcomp = varcomp
+	))
+}
+
+#' Fit one transformed response with lm(), giving its REML log-likelihood so
+#' it is comparable with the asreml method's
+#' @noRd
+refit_lm <- function(cl, dat, env) {
+	fit_env <- list2env(list(.ct_dat = dat), parent = env)
+	m <- tryCatch(eval(cl, fit_env), error = function(e) NULL)
+	if (is.null(m)) {
+		return(trans_failed_fit("fit failed"))
+	}
+	return(list(
+		loglik = as.numeric(stats::logLik(m, REML = TRUE)),
+		converge = TRUE,
+		n_bound = 0L,
+		note = NA_character_,
+		inapplicable = FALSE,
+		varcomp = data.frame(
+			term = "residual",
+			component = stats::sigma(m)^2,
+			bound = NA_character_
+		)
 	))
 }
 
@@ -848,7 +991,6 @@ cat_refit_hint <- function(expression, mct_args) {
 
 #' @rdname compare_transformations
 #' @param x A `compare_transformations` object.
-#' @param ... Not used.
 #' @export
 print.compare_transformations <- function(x, ...) {
 	fmt <- function(v) {

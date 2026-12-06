@@ -2,8 +2,11 @@
 % Please edit documentation in R/compare_transformations.R
 \name{compare_transformations}
 \alias{compare_transformations}
+\alias{compare_transformations.default}
+\alias{compare_transformations.asreml}
+\alias{compare_transformations.lm}
 \alias{print.compare_transformations}
-\title{Compare transformations of the response of an ASReml-R model}
+\title{Compare transformations of the response of a linear (mixed) model}
 \usage{
 compare_transformations(
   model.obj,
@@ -12,15 +15,40 @@ compare_transformations(
   offset = NULL,
   conf_level = 0.95,
   max_refits = 5,
-  env = parent.frame()
+  env = parent.frame(),
+  ...
+)
+
+\method{compare_transformations}{default}(model.obj, ...)
+
+\method{compare_transformations}{asreml}(
+  model.obj,
+  trans = "default",
+  power = NULL,
+  offset = NULL,
+  conf_level = 0.95,
+  max_refits = 5,
+  env = parent.frame(),
+  ...
+)
+
+\method{compare_transformations}{lm}(
+  model.obj,
+  trans = "default",
+  power = NULL,
+  offset = NULL,
+  conf_level = 0.95,
+  max_refits = 5,
+  env = parent.frame(),
+  ...
 )
 
 \method{print}{compare_transformations}(x, ...)
 }
 \arguments{
-\item{model.obj}{A fitted \code{asreml} model. Its call is re-evaluated with the
-response replaced, so the data and any other objects referenced in the
-call must be findable from \code{env}.}
+\item{model.obj}{A fitted model: an \code{asreml}, \code{lm} or \code{aov} object. Its
+call is re-evaluated with the response replaced, so the data and any
+other objects referenced in the call must be findable from \code{env}.}
 
 \item{trans}{The transformations to compare: a character vector, or a list
 whose elements are any of:
@@ -58,15 +86,16 @@ functions.}
 \item{conf_level}{Confidence level used for the Box-Cox interval and for
 judging which transformations are distinguishable. Default is \code{0.95}.}
 
-\item{max_refits}{Maximum number of times to restart a non-converged fit
-from its own final parameter values. Default is \code{5}.}
+\item{max_refits}{For \code{asreml} models, the maximum number of times to
+restart a non-converged fit from its own final parameter values. Default
+is \code{5}.}
 
 \item{env}{Environment in which to evaluate the model call. Default is the
 calling environment.}
 
-\item{x}{A \code{compare_transformations} object.}
-
 \item{...}{Not used.}
+
+\item{x}{A \code{compare_transformations} object.}
 }
 \value{
 An object of class \code{compare_transformations}, a list containing:
@@ -90,7 +119,7 @@ codes for each fit.
 }
 }
 \description{
-Refits an \code{asreml} model under a set of response transformations and
+Refits a model under a set of response transformations and
 compares their REML log-likelihoods, adjusted so they are comparable across
 transformations. Optionally profiles the log-likelihood over a grid of
 Box-Cox powers. This gives an objective comparison of transformations (log,
@@ -126,6 +155,10 @@ Rather than the exact maximum, choose an interpretable power inside the
 interval: 1 (no transformation) if it is included, otherwise e.g. 0.5
 (square root), 0 (log) or -1 (inverse).
 
+\code{lm} and \code{aov} models are compared on their REML log-likelihoods (as
+\code{\link[stats:logLik]{stats::logLik()}} with \code{REML = TRUE}), refitting with \code{\link[stats:lm]{stats::lm()}}. \code{aov}
+models with an \code{Error()} term are not supported.
+
 The comparison is only valid if every fit uses the same fixed, random and
 residual structures and the same observations. Each transformation is
 fitted as the original model was: if its call supplied \code{G.param}/\code{R.param}
@@ -156,6 +189,12 @@ rather than means.
 }
 
 \examples{
+# Counts of warp breaks: a square root or log may stabilise the variance
+model <- aov(breaks ~ wool * tension, data = warpbreaks)
+tr <- compare_transformations(model)
+tr
+autoplot(tr)
+
 \dontshow{if (requireNamespace("asreml", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(asreml)
 dat <- asreml::oats
