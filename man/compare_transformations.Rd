@@ -38,6 +38,7 @@ compare_transformations(
   power = NULL,
   offset = NULL,
   conf_level = 0.95,
+  max_refits = 5,
   env = parent.frame(),
   ...
 )
