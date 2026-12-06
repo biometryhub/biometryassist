@@ -24,8 +24,10 @@ reference:
   - print.mct
   - pairwise_comparisons
   - reference_comparisons
+  - compare_transformations
   - variogram
   - logl_test
+  - export_comparisons_to_excel
 - title: Utilities
   desc: Other helper functions.
 - contents:
@@ -42,3 +44,4 @@ articles:
   - installing-asreml-r
   - choosing-multiple-comparisons
   - plot_annotation
+  - variogram
