@@ -8,6 +8,32 @@ dates <- c(meta$`Date/Publication`, format(Sys.Date()))
 dates <- dates[!is.na(dates) & nzchar(dates)]
 year <- sub("-.*", "", dates[1L])
 
+# The JOSS article comes first: {cffr} uses the first entry as the
+# preferred-citation in CITATION.cff.
+bibentry(
+    bibtype = "Article",
+    title = paste0(
+        "{biometryassist}: an {R} package to aid the design and analysis ",
+        "of agronomic experiments"
+    ),
+    author = c(
+        person("Sam", "Rogers", comment = c(ORCID = "0000-0002-8147-1239")),
+        person(
+            "Sharon",
+            "Nielsen",
+            comment = c(ORCID = "0000-0003-4245-7300")
+        ),
+        person("Annie", "Conway", comment = c(ORCID = "0009-0003-8385-7615"))
+    ),
+    journal = "Journal of Open Source Software",
+    year = "2026",
+    volume = "11",
+    number = "128",
+    pages = "11210",
+    publisher = "Open Journals",
+    doi = "10.21105/joss.11210"
+)
+
 bibentry(
     bibtype = "Manual",
     title = paste0(

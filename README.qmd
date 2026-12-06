@@ -33,6 +33,7 @@ min.r <- substr(description[,"Depends"], 7, 11)
 [![Licence](https://img.shields.io/github/license/mashape/apistatus.svg)](https://choosealicense.com/licenses/mit/)
 [![](https://cranlogs.r-pkg.org/badges/biometryassist)](https://cran.r-project.org/package=biometryassist)
 ![Badge](https://hitscounter.dev/api/hit?url=https%3A%2F%2Fbiometryhub.github.io%2Fbiometryassist&label=Hits&icon=arrow-down-circle&color=%23198754)
+[![DOI](https://joss.theoj.org/papers/10.21105/joss.11210/status.svg)](https://doi.org/10.21105/joss.11210)
 <!-- badges: end -->
 
 
@@ -135,7 +136,7 @@ cat(des.out$satab)
 
 ## Citation
 
-If you find this package useful in your work, please cite it. Run the following in R to get the citation details:
+If you find this package useful in your work, please cite our article in the Journal of Open Source Software ([doi:10.21105/joss.11210](https://doi.org/10.21105/joss.11210)). Run the following in R to get the full citation details:
 
 ```{r citation}
 citation("biometryassist")
