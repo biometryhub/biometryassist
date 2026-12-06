@@ -144,7 +144,7 @@ file <- tempfile(fileext = ".xlsx")
 
 # A single object on a sheet named after the response
 export_comparisons_to_excel(mc, file)
-#> Sheet 'Petal.Width' written to: /tmp/RtmpyZuUpu/file21976368a5e3.xlsx
+#> Sheet 'Petal.Width' written to: /tmp/RtmpMSORvO/file219445dd2002.xlsx
 
 # Several objects as titled sections on one sheet
 export_comparisons_to_excel(
@@ -153,11 +153,11 @@ export_comparisons_to_excel(
     file,
     sheet = "Petal width"
 )
-#> Sheet 'Petal width' written to: /tmp/RtmpyZuUpu/file21976368a5e3.xlsx
+#> Sheet 'Petal width' written to: /tmp/RtmpMSORvO/file219445dd2002.xlsx
 
 # Add a further sheet to the same workbook
 dat.aov2 <- aov(Sepal.Length ~ Species, data = iris)
 mc2 <- multiple_comparisons(dat.aov2, classify = "Species")
 export_comparisons_to_excel(mc2, file, sheet = "Sepal length")
-#> Sheet 'Sepal length' written to: /tmp/RtmpyZuUpu/file21976368a5e3.xlsx
+#> Sheet 'Sepal length' written to: /tmp/RtmpMSORvO/file219445dd2002.xlsx
 ```

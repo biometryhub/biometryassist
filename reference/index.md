@@ -36,7 +36,7 @@ Functions to help with the analysis of experiments.
   : Compare predicted means against a single reference (control) level
 - [`compare_transformations()`](https://biometryhub.github.io/biometryassist/reference/compare_transformations.md)
   [`print(`*`<compare_transformations>`*`)`](https://biometryhub.github.io/biometryassist/reference/compare_transformations.md)
-  : Compare transformations of the response of an ASReml-R model
+  : Compare transformations of the response of a linear (mixed) model
 - [`variogram()`](https://biometryhub.github.io/biometryassist/reference/variogram.md)
   : Display variogram plots for spatial models
 - [`logl_test()`](https://biometryhub.github.io/biometryassist/reference/logl_test.md)

@@ -1,11 +1,11 @@
-# Compare transformations of the response of an ASReml-R model
+# Compare transformations of the response of a linear (mixed) model
 
-Refits an `asreml` model under a set of response transformations and
-compares their REML log-likelihoods, adjusted so they are comparable
-across transformations. Optionally profiles the log-likelihood over a
-grid of Box-Cox powers. This gives an objective comparison of
-transformations (log, square root, logit, ...) in place of refitting
-each candidate by hand and inspecting residual plots.
+Refits a model under a set of response transformations and compares
+their REML log-likelihoods, adjusted so they are comparable across
+transformations. Optionally profiles the log-likelihood over a grid of
+Box-Cox powers. This gives an objective comparison of transformations
+(log, square root, logit, ...) in place of refitting each candidate by
+hand and inspecting residual plots.
 
 ## Usage
 
@@ -17,7 +17,35 @@ compare_transformations(
   offset = NULL,
   conf_level = 0.95,
   max_refits = 5,
-  env = parent.frame()
+  env = parent.frame(),
+  ...
+)
+
+# Default S3 method
+compare_transformations(model.obj, ...)
+
+# S3 method for class 'asreml'
+compare_transformations(
+  model.obj,
+  trans = "default",
+  power = NULL,
+  offset = NULL,
+  conf_level = 0.95,
+  max_refits = 5,
+  env = parent.frame(),
+  ...
+)
+
+# S3 method for class 'lm'
+compare_transformations(
+  model.obj,
+  trans = "default",
+  power = NULL,
+  offset = NULL,
+  conf_level = 0.95,
+  max_refits = 5,
+  env = parent.frame(),
+  ...
 )
 
 # S3 method for class 'compare_transformations'
@@ -28,9 +56,9 @@ print(x, ...)
 
 - model.obj:
 
-  A fitted `asreml` model. Its call is re-evaluated with the response
-  replaced, so the data and any other objects referenced in the call
-  must be findable from `env`.
+  A fitted model: an `asreml`, `lm` or `aov` object. Its call is
+  re-evaluated with the response replaced, so the data and any other
+  objects referenced in the call must be findable from `env`.
 
 - trans:
 
@@ -81,21 +109,21 @@ print(x, ...)
 
 - max_refits:
 
-  Maximum number of times to restart a non-converged fit from its own
-  final parameter values. Default is `5`.
+  For `asreml` models, the maximum number of times to restart a
+  non-converged fit from its own final parameter values. Default is `5`.
 
 - env:
 
   Environment in which to evaluate the model call. Default is the
   calling environment.
 
-- x:
-
-  A `compare_transformations` object.
-
 - ...:
 
   Not used.
+
+- x:
+
+  A `compare_transformations` object.
 
 ## Value
 
@@ -155,6 +183,12 @@ values. Rather than the exact maximum, choose an interpretable power
 inside the interval: 1 (no transformation) if it is included, otherwise
 e.g. 0.5 (square root), 0 (log) or -1 (inverse).
 
+`lm` and `aov` models are compared on their REML log-likelihoods (as
+[`stats::logLik()`](https://rdrr.io/r/stats/logLik.html) with
+`REML = TRUE`), refitting with
+[`stats::lm()`](https://rdrr.io/r/stats/lm.html). `aov` models with an
+`Error()` term are not supported.
+
 The comparison is only valid if every fit uses the same fixed, random
 and residual structures and the same observations. Each transformation
 is fitted as the original model was: if its call supplied
@@ -212,6 +246,32 @@ for residual diagnostics.
 ## Examples
 
 ``` r
+# Counts of warp breaks: a square root or log may stabilise the variance
+model <- aov(breaks ~ wool * tension, data = warpbreaks)
+tr <- compare_transformations(model)
+tr
+#> Response transformations for 'breaks'
+#> REML log-likelihoods, normalised to be comparable
+#> 
+#>  Transformation logLik   Difference Note
+#>  log             -183.08       0.00     
+#>  sqrt            -184.79      -1.71     
+#>  inverse         -188.40      -5.32     
+#>  none            -189.54      -6.46     
+#> 
+#> Transformations within 1.92 of the best are not clearly distinguishable.
+#> Suggested: log
+#>   Refit with the response log(breaks)
+#>   and back-transform with multiple_comparisons(..., trans = "log")
+#> 
+#> Not applicable to this response:
+#>   logit, arcsin (needs proportions in (0, 1))
+#> 
+#> The log-likelihood compares transformations; it does not show that
+#> any is adequate. Check the residuals of the refitted model with resplot().
+autoplot(tr)
+
+
 if (FALSE) { # requireNamespace("asreml", quietly = TRUE)
 library(asreml)
 dat <- asreml::oats
