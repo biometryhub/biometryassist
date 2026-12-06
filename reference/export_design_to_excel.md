@@ -83,13 +83,13 @@ file <- tempfile(fileext = ".xlsx")
 
 # Export with default colours
 export_design_to_excel(my_design, file)
-#> Excel file saved as: /tmp/RtmpnvZkFn/file21c45eb9bde.xlsx
+#> Excel file saved as: /tmp/Rtmp74vnOl/file21ae56e7c2f7.xlsx
 
 # Export without colours
 export_design_to_excel(my_design, file, palette = NULL)
-#> Excel file saved as: /tmp/RtmpnvZkFn/file21c45eb9bde.xlsx
+#> Excel file saved as: /tmp/Rtmp74vnOl/file21ae56e7c2f7.xlsx
 
 # Export with custom palette
 export_design_to_excel(my_design, file, palette = "viridis")
-#> Excel file saved as: /tmp/RtmpnvZkFn/file21c45eb9bde.xlsx
+#> Excel file saved as: /tmp/Rtmp74vnOl/file21ae56e7c2f7.xlsx
 ```

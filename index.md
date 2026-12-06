@@ -139,13 +139,20 @@ cat(des.out$satab)
 
 ## Citation
 
-If you find this package useful in your work, please cite it. Run the
-following in R to get the citation details:
+If you find this package useful in your work, please cite our article in
+the Journal of Open Source Software
+([doi:10.21105/joss.11210](https://doi.org/10.21105/joss.11210)). Run
+the following in R to get the full citation details:
 
 ``` r
 
 citation("biometryassist")
 #> To cite biometryassist in publications, please use:
+#> 
+#>   Rogers S, Nielsen S, Conway A (2026). "biometryassist: an R package
+#>   to aid the design and analysis of agronomic experiments." _Journal of
+#>   Open Source Software_, *11*(128), 11210. doi:10.21105/joss.11210
+#>   <https://doi.org/10.21105/joss.11210>.
 #> 
 #>   Nielsen S, Rogers S, Conway A (2026). _biometryassist: Functions to
 #>   Assist Design and Analysis of Agronomic Experiments_. Adelaide
@@ -153,17 +160,9 @@ citation("biometryassist")
 #>   <https://doi.org/10.32614/CRAN.package.biometryassist>. R package
 #>   version 1.5.2, <https://biometryhub.github.io/biometryassist/>.
 #> 
-#> A BibTeX entry for LaTeX users is
-#> 
-#>   @Manual{,
-#>     title = {{biometryassist}: Functions to Assist Design and Analysis of Agronomic Experiments},
-#>     author = {Sharon Nielsen and Sam Rogers and Annie Conway},
-#>     year = {2026},
-#>     note = {R package version 1.5.2},
-#>     organization = {Adelaide University},
-#>     url = {https://biometryhub.github.io/biometryassist/},
-#>     doi = {10.32614/CRAN.package.biometryassist},
-#>   }
+#> To see these entries in BibTeX format, use 'print(<citation>,
+#> bibtex=TRUE)', 'toBibtex(.)', or set
+#> 'options(citation.bibtex.max=999)'.
 ```
 
 ## Code of Conduct
