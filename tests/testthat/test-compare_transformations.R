@@ -379,77 +379,78 @@ test_that("autoplot draws the comparison and the Box-Cox profile", {
 	)))
 })
 
-test_that("compare_transformations rejects non-asreml models", {
-	m <- lm(Petal.Length ~ Species, data = iris)
+test_that("compare_transformations rejects unsupported models", {
 	expect_error(
-		compare_transformations(m),
-		"Only asreml models are supported"
+		compare_transformations(structure(list(), class = "foo")),
+		"not objects of class 'foo'"
 	)
+	g <- glm(breaks ~ wool, family = poisson, data = warpbreaks)
+	expect_error(compare_transformations(g), "single response")
 })
 
-# asreml ------------------------------------------------------------------
+# lm and aov: the engine-agnostic core, without asreml ---------------------
 
-load(test_path("data", "asreml_model.Rdata"), envir = .GlobalEnv)
+wb_aov <- aov(breaks ~ wool * tension, data = warpbreaks)
 
-test_that("compare_transformations refits asreml models correctly", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
+test_that("compare_transformations refits lm and aov models correctly", {
 	tr <- compare_transformations(
-		model.asr,
+		wb_aov,
 		trans = list("sqrt", "log", 1 / 3, l10 = function(y) log10(y))
 	)
 	expect_s3_class(tr, "compare_transformations")
-	expect_equal(tr$response, "yield")
+	expect_equal(tr$response, "breaks")
 	expect_equal(tr$offset, 0)
 	expect_setequal(
 		tr$comparison$transformation,
 		c("none", "sqrt", "log", "power(1/3)", "l10")
 	)
 	expect_true(all(tr$comparison$converge))
-	# No transformation reproduces the original REML log-likelihood
 	ll <- setNames(tr$comparison$loglik, tr$comparison$transformation)
-	expect_equal(ll[["none"]], model.asr$loglik, tolerance = 1e-3)
+	# No transformation reproduces the original REML log-likelihood
+	expect_equal(ll[["none"]], as.numeric(logLik(wb_aov, REML = TRUE)))
 	# log10 is a rescaled log, so normalisation makes them identical
-	expect_equal(ll[["l10"]], ll[["log"]], tolerance = 1e-3)
+	expect_equal(ll[["l10"]], ll[["log"]], tolerance = 1e-6)
 	expect_equal(max(tr$comparison$difference), 0)
 	expect_null(tr$profile)
-	expect_output(print(tr), "Response transformations for 'yield'")
+	expect_equal(unique(tr$varcomp$term), "residual")
+	expect_output(print(tr), "Response transformations for 'breaks'")
 	expect_s3_class(autoplot(tr), "ggplot")
+
+	# lm and aov fits of the same model agree
+	wb_lm <- lm(breaks ~ wool * tension, data = warpbreaks)
+	tr_lm <- compare_transformations(
+		wb_lm,
+		trans = list("sqrt", "log", 1 / 3, l10 = function(y) log10(y))
+	)
+	expect_equal(tr_lm$comparison, tr$comparison)
+})
+
+test_that("compare_transformations suggests a transformation that clearly wins", {
+	tr <- compare_transformations(wb_aov, trans = c("none", "sqrt", "log"))
+	expect_equal(tr$suggested, "log")
+	expect_equal(tr$comparison$transformation[1], "log")
+	expect_output(print(tr), "Refit with the response log(breaks)", fixed = TRUE)
 })
 
 test_that("compare_transformations profiles Box-Cox powers and shares fits", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
 	tr <- compare_transformations(
-		model.asr,
+		wb_aov,
 		trans = c("none", "log"),
-		power = c(0, 0.5, 1, 1.5)
+		power = c(-0.5, 0, 0.5, 1, 1.5)
 	)
 	p <- tr$profile$profile
 	ll <- setNames(tr$comparison$loglik, tr$comparison$transformation)
 	expect_equal(p$loglik[p$lambda == 0], ll[["log"]])
 	expect_equal(p$loglik[p$lambda == 1], ll[["none"]])
-	expect_true(!is.na(tr$profile$lambda_hat))
-	expect_output(print(tr), "Box-Cox profile over 4 powers")
+	expect_equal(tr$profile$lambda_hat, 0)
+	# Shared fits appear once in varcomp
+	expect_equal(nrow(tr$varcomp), 5)
+	expect_output(print(tr), "Box-Cox profile over 5 powers")
 	expect_s3_class(autoplot(tr), "ggplot")
 })
 
 test_that("the default set skips transformations that don't apply", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	m <- asreml(
-		yield ~ Nitrogen + Variety,
-		random = ~Blocks,
-		data = dat,
-		trace = FALSE
-	)
-	tr <- compare_transformations(m)
+	tr <- compare_transformations(wb_aov)
 	expect_setequal(
 		tr$comparison$transformation,
 		c("none", "sqrt", "log", "inverse")
@@ -461,23 +462,18 @@ test_that("the default set skips transformations that don't apply", {
 
 	# Adding to the standard set keeps the quiet skipping; naming logit
 	# explicitly reports it with a note instead
-	tr2 <- compare_transformations(m, trans = c("default", 1 / 3, "logit"))
+	tr2 <- compare_transformations(wb_aov, trans = c("default", 1 / 3, "logit"))
 	expect_true("power(1/3)" %in% tr2$comparison$transformation)
 	expect_equal(names(tr2$skipped), "arcsin")
 	logit <- tr2$comparison[tr2$comparison$transformation == "logit", ]
+	expect_true(is.na(logit$loglik))
 	expect_match(logit$note, "proportions")
+	expect_false(is.na(tr2$suggested))
 
 	# A proportion response gets every default transformation
-	pdat <- dat
-	pdat$prop <- (dat$yield - min(dat$yield) + 1) /
-		(max(dat$yield) - min(dat$yield) + 2)
-	mp <- asreml(
-		prop ~ Nitrogen + Variety,
-		random = ~Blocks,
-		data = pdat,
-		trace = FALSE
-	)
-	trp <- compare_transformations(mp)
+	pdat <- warpbreaks
+	pdat$prop <- pdat$breaks / 100
+	trp <- compare_transformations(lm(prop ~ wool * tension, data = pdat))
 	expect_length(trp$skipped, 0)
 	expect_setequal(
 		trp$comparison$transformation,
@@ -485,61 +481,177 @@ test_that("the default set skips transformations that don't apply", {
 	)
 })
 
-test_that("compare_transformations notes transformations outside their domain", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	tr <- compare_transformations(model.asr, trans = c("log", "logit"))
-	logit <- tr$comparison[tr$comparison$transformation == "logit", ]
-	expect_true(is.na(logit$loglik))
-	expect_match(logit$note, "proportions")
-	expect_false(is.na(tr$suggested))
-})
-
 test_that("compare_transformations resolves the raw response from a transformed LHS", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	m_log <- asreml(
-		log(yield) ~ Nitrogen + Variety,
-		random = ~Blocks,
-		data = dat,
-		trace = FALSE
-	)
-	m_raw <- asreml(
-		yield ~ Nitrogen + Variety,
-		random = ~Blocks,
-		data = dat,
-		trace = FALSE
-	)
+	m_log <- lm(log(breaks) ~ wool * tension, data = warpbreaks)
 	tr_log <- compare_transformations(m_log)
-	tr_raw <- compare_transformations(m_raw)
-	expect_equal(tr_log$response, "yield")
-	expect_equal(tr_log$comparison, tr_raw$comparison, tolerance = 1e-6)
+	tr_raw <- compare_transformations(wb_aov)
+	expect_equal(tr_log$response, "breaks")
+	expect_equal(tr_log$comparison, tr_raw$comparison)
 })
 
 test_that("compare_transformations finds data local to the calling function", {
+	f <- function() {
+		local_dat <- warpbreaks
+		local_dat$breaks <- local_dat$breaks - 20 # some non-positive values
+		m <- lm(breaks ~ wool + tension, data = local_dat)
+		return(compare_transformations(m))
+	}
+	tr <- f()
+	expect_equal(tr$offset, trans_auto_offset(warpbreaks$breaks - 20))
+	expect_true(tr$offset > 0)
+	expect_false(anyNA(tr$comparison$loglik))
+})
+
+test_that("compare_transformations validates its arguments", {
+	# Power transformations of non-positive values are noted, not errors
+	tr <- compare_transformations(
+		wb_aov,
+		trans = c("none", "log"),
+		offset = -1000
+	)
+	logt <- tr$comparison[tr$comparison$transformation == "log", ]
+	expect_match(logt$note, "positive")
+	expect_equal(tr$suggested, "none")
+	expect_error(compare_transformations(wb_aov, power = 1), "at least 3")
+	expect_error(
+		compare_transformations(wb_aov, offset = c(1, 2)),
+		"single finite number"
+	)
+	expect_error(
+		compare_transformations(lm(warpbreaks$breaks ~ warpbreaks$wool)),
+		"must have a data argument"
+	)
+	expect_error(
+		compare_transformations(
+			lm(breaks ~ wool, data = warpbreaks, subset = breaks > 10)
+		),
+		"subset argument"
+	)
+	d <- warpbreaks
+	d$breaks_chr <- as.character(d$breaks)
+	m <- lm(breaks ~ wool, data = d)
+	m$call$formula <- quote(breaks_chr ~ wool)
+	m$terms <- terms(breaks_chr ~ wool)
+	expect_error(compare_transformations(m), "must be numeric")
+})
+
+test_that("compare_transformations warns when the data have changed since fitting", {
+	e <- new.env()
+	e$warpbreaks <- warpbreaks
+	e$warpbreaks$breaks[1:5] <- e$warpbreaks$breaks[1:5] + 40
+	expect_warning(
+		compare_transformations(wb_aov, trans = "none", env = e),
+		"differs from the original model's"
+	)
+})
+
+test_that("compare_transformations warns when no fit converges", {
+	# Every refit fails, as the data no longer have the predictor columns
+	e <- new.env()
+	e$warpbreaks <- warpbreaks["breaks"]
+	expect_warning(
+		tr <- compare_transformations(
+			wb_aov,
+			trans = c("none", "log"),
+			env = e
+		),
+		"None of the transformations gave a converged fit"
+	)
+	expect_true(all(tr$comparison$note == "fit failed"))
+	expect_true(is.na(tr$suggested))
+	expect_null(tr$varcomp)
+	expect_output(print(tr), "No transformation gave a converged fit")
+})
+
+# asreml ------------------------------------------------------------------
+
+load(test_path("data", "asreml_model.Rdata"), envir = .GlobalEnv)
+
+# asreml can't be installed on CI, so these tests replace its refits with lm
+# fits of the same fixed model. That still runs every line of the asreml
+# method; the real refits are tested further down where asreml is installed.
+lm_refit <- function(cl, dat, env, max_refits, start) {
+	return(refit_lm(
+		quote(stats::lm(.ct_y ~ Nitrogen * Variety, data = .ct_dat)),
+		dat,
+		env
+	))
+}
+
+test_that("the asreml method refits from the model's call and parameters", {
+	calls <- list()
+	local_mocked_bindings(
+		refit_asreml = function(cl, dat, env, max_refits, start) {
+			calls[[length(calls) + 1]] <<- list(cl = cl, start = start)
+			return(lm_refit(cl, dat, env, max_refits, start))
+		}
+	)
+	m <- model.asr
+	m$converge <- FALSE # skip the check against the original loglik
+	tr <- compare_transformations(m, trans = c("none", "log"), max_refits = 2)
+	expect_equal(tr$response, "yield")
+	expect_length(calls, 2)
+	cl <- calls[[1]]$cl
+	expect_equal(
+		deparse(cl$fixed),
+		".ct_y ~ Nitrogen + Variety + Nitrogen:Variety"
+	)
+	expect_equal(cl$data, quote(.ct_dat))
+	expect_false(cl$trace)
+	# The call's G.param/R.param are replaced by the model object's own
+	expect_equal(cl$G.param, quote(.ct_G.param))
+	expect_equal(calls[[1]]$start$.ct_G.param, model.asr$G.param)
+	expect_equal(calls[[1]]$start$.ct_R.param, model.asr$R.param)
+})
+
+test_that("the asreml method checks the model and its fixed parameters", {
+	local_mocked_bindings(refit_asreml = lm_refit)
+
+	# A converged original is compared with the untransformed refit (here an
+	# lm fit, so it differs)
+	expect_warning(
+		compare_transformations(model.asr, trans = "none"),
+		"differs from the original model's"
+	)
+
+	m <- model.asr
+	m$converge <- FALSE
+	m$vparameters.con[1] <- "F"
+	expect_warning(
+		compare_transformations(m, trans = "none"),
+		"fixed variance parameters"
+	)
+
+	m <- model.asr
+	m$call$family <- quote(asr_gaussian())
+	expect_error(compare_transformations(m), "only apply to Gaussian models")
+	m <- model.asr
+	m$call$data <- NULL
+	expect_error(compare_transformations(m), "must have a data argument")
+	m <- model.asr
+	m$call$subset <- quote(yield > 0)
+	expect_error(compare_transformations(m), "subset argument")
+})
+
+test_that("compare_transformations refits asreml models correctly", {
 	skip_on_cran()
 	skip_if_not_installed("asreml")
 	quiet(library(asreml))
 
-	f <- function() {
-		local_dat <- dat
-		local_dat$yield <- local_dat$yield - 60 # some non-positive values
-		m <- asreml(
-			yield ~ Nitrogen + Variety,
-			random = ~Blocks,
-			data = local_dat,
-			trace = FALSE
-		)
-		return(compare_transformations(m))
-	}
-	tr <- f()
-	expect_equal(tr$offset, trans_auto_offset(dat$yield - 60))
-	expect_true(tr$offset > 0)
-	expect_false(anyNA(tr$comparison$loglik))
+	tr <- compare_transformations(
+		model.asr,
+		trans = list("sqrt", "log", 1 / 3, l10 = function(y) log10(y))
+	)
+	expect_setequal(
+		tr$comparison$transformation,
+		c("none", "sqrt", "log", "power(1/3)", "l10")
+	)
+	expect_true(all(tr$comparison$converge))
+	ll <- setNames(tr$comparison$loglik, tr$comparison$transformation)
+	# No transformation reproduces the original REML log-likelihood
+	expect_equal(ll[["none"]], model.asr$loglik, tolerance = 1e-3)
+	expect_equal(ll[["l10"]], ll[["log"]], tolerance = 1e-3)
+	expect_true(all(c("Blocks", "Blocks:Wplots") %in% tr$varcomp$term))
 })
 
 test_that("compare_transformations keeps deliberately fixed parameters from G.param", {
@@ -575,33 +687,12 @@ test_that("compare_transformations keeps deliberately fixed parameters from G.pa
 	expect_true(all(blocks$bound == "F"))
 })
 
-test_that("compare_transformations validates its arguments", {
+test_that("refit_asreml returns a failed fit rather than an error", {
 	skip_on_cran()
 	skip_if_not_installed("asreml")
 	quiet(library(asreml))
 
-	# Power transformations of non-positive values are noted, not errors
-	tr <- compare_transformations(
-		model.asr,
-		trans = c("none", "log"),
-		offset = -1000
-	)
-	logt <- tr$comparison[tr$comparison$transformation == "log", ]
-	expect_match(logt$note, "positive")
-	expect_equal(tr$suggested, "none")
-	expect_error(compare_transformations(model.asr, power = 1), "at least 3")
-	expect_error(
-		compare_transformations(model.asr, offset = c(1, 2)),
-		"single finite number"
-	)
-})
-
-test_that("refit_transformed returns a failed fit rather than an error", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	cl <- quote(asreml::asreml(
+	cl <- quote(asreml(
 		fixed = .ct_y ~ Variety,
 		random = ~not_a_column,
 		data = .ct_dat,
@@ -609,92 +700,18 @@ test_that("refit_transformed returns a failed fit rather than an error", {
 	))
 	d <- dat
 	d$.ct_y <- d$yield
-	res <- refit_transformed(cl, d, globalenv(), max_refits = 1)
+	res <- refit_asreml(cl, d, globalenv(), max_refits = 1)
 	expect_true(is.na(res$loglik))
 	expect_false(res$converge)
 	expect_equal(res$note, "fit failed")
 })
 
-test_that("compare_transformations rejects unsupported model calls", {
+test_that("refit_asreml restarts fits that have not converged", {
 	skip_on_cran()
 	skip_if_not_installed("asreml")
 	quiet(library(asreml))
 
-	m <- model.asr
-	m$call$data <- NULL
-	expect_error(compare_transformations(m), "must have a data argument")
-
-	m <- model.asr
-	m$call$family <- quote(asr_gaussian())
-	expect_error(compare_transformations(m), "only apply to Gaussian models")
-
-	m <- model.asr
-	m$call$subset <- quote(yield > 0)
-	expect_error(compare_transformations(m), "subset argument")
-
-	m <- model.asr
-	m$call$fixed <- quote(Variety ~ Nitrogen)
-	expect_error(compare_transformations(m), "must be numeric")
-})
-
-test_that("compare_transformations suggests a transformation that clearly wins", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	d2 <- dat
-	d2$y2 <- exp(d2$yield / 20)
-	m <- asreml(
-		y2 ~ Nitrogen + Variety,
-		random = ~Blocks,
-		data = d2,
-		trace = FALSE
-	)
-	tr <- compare_transformations(m, trans = c("none", "sqrt", "log"))
-	expect_equal(tr$suggested, "log")
-	expect_equal(tr$comparison$transformation[1], "log")
-	expect_output(print(tr), "Suggested: log")
-	expect_output(print(tr), "Refit with the response log(y2)", fixed = TRUE)
-})
-
-test_that("compare_transformations warns when the data have changed since fitting", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	e <- new.env()
-	e$dat <- dat
-	e$dat$yield[1:5] <- e$dat$yield[1:5] + 40
-	expect_warning(
-		compare_transformations(model.asr, trans = "none", env = e),
-		"differs from the original model's"
-	)
-})
-
-test_that("compare_transformations warns when no fit converges", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	local_mocked_bindings(
-		refit_transformed = function(...) trans_failed_fit("fit failed")
-	)
-	expect_warning(
-		tr <- compare_transformations(model.asr, trans = c("none", "log")),
-		"None of the transformations gave a converged fit"
-	)
-	expect_true(is.na(tr$suggested))
-	expect_true(all(is.na(tr$comparison$loglik)))
-	expect_null(tr$varcomp)
-	expect_output(print(tr), "No transformation gave a converged fit")
-})
-
-test_that("refit_transformed restarts fits that have not converged", {
-	skip_on_cran()
-	skip_if_not_installed("asreml")
-	quiet(library(asreml))
-
-	cl <- quote(asreml::asreml(
+	cl <- quote(asreml(
 		fixed = .ct_y ~ Nitrogen + Variety,
 		random = ~ Blocks + Blocks:Wplots,
 		residual = ~ ar1(Row):ar1(Column),
@@ -704,9 +721,77 @@ test_that("refit_transformed restarts fits that have not converged", {
 	))
 	d <- dat
 	d$.ct_y <- d$yield
-	res <- refit_transformed(cl, d, globalenv(), max_refits = 2)
+	res <- refit_asreml(cl, d, globalenv(), max_refits = 2)
 	expect_false(res$converge)
 	expect_equal(res$note, "did not converge")
 	expect_false(is.na(res$loglik))
 	expect_s3_class(res$varcomp, "data.frame")
+})
+
+# asreml can't be installed on CI, so these stub asreml() and summary() in
+# refit_asreml() (as in test-logltest.R) to test its own logic. The fake fits
+# the fixed model with lm(); fits with maxit < 5 don't converge, and random
+# terms missing from the data are an error, as in asreml.
+fake_asreml <- function(fixed, random = NULL, data, maxit = 13, ...) {
+	not_found <- setdiff(all.vars(random), names(data))
+	if (length(not_found) > 0) {
+		stop("object '", not_found[1], "' not found")
+	}
+	m <- lm(fixed, data = data)
+	return(structure(
+		list(
+			loglik = as.numeric(logLik(m, REML = TRUE)),
+			converge = maxit >= 5,
+			sigma2 = sigma(m)^2,
+			G.param = list(),
+			R.param = list()
+		),
+		class = "asreml"
+	))
+}
+fake_summary <- function(object, ...) {
+	return(list(
+		varcomp = data.frame(
+			component = object$sigma2,
+			bound = factor("P"),
+			row.names = "units!R"
+		)
+	))
+}
+
+test_that("refit_asreml fits, restarts and fails gracefully (stubbed asreml)", {
+	skip_if_not_installed("mockery")
+	mockery::stub(refit_asreml, "rlang::check_installed", function(...) NULL)
+	mockery::stub(refit_asreml, "asreml::asreml", fake_asreml)
+	mockery::stub(refit_asreml, "summary", fake_summary)
+
+	d <- dat
+	d$.ct_y <- d$yield
+	cl <- quote(asreml(
+		fixed = .ct_y ~ Nitrogen + Variety,
+		random = ~Blocks,
+		data = .ct_dat,
+		trace = FALSE
+	))
+	res <- refit_asreml(cl, d, globalenv(), max_refits = 2)
+	expect_true(res$converge)
+	expect_true(is.na(res$note))
+	expect_equal(
+		res$loglik,
+		as.numeric(logLik(lm(yield ~ Nitrogen + Variety, data = dat), REML = TRUE))
+	)
+	expect_equal(res$varcomp$term, "units!R")
+	expect_equal(res$n_bound, 0L)
+
+	# Non-converged fits are restarted max_refits times, then reported
+	cl$maxit <- 1
+	res <- refit_asreml(cl, d, globalenv(), max_refits = 2)
+	expect_false(res$converge)
+	expect_equal(res$note, "did not converge")
+
+	# Errors from asreml become failed fits
+	cl$random <- quote(~not_a_column)
+	res <- refit_asreml(cl, d, globalenv(), max_refits = 2)
+	expect_equal(res$note, "fit failed")
+	expect_true(is.na(res$loglik))
 })
