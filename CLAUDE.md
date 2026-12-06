@@ -68,8 +68,9 @@ raw `agricolae` design object with row/column layout. - `R/satab.R` —
 builds the skeletal ANOVA table (`satab` object, an S3 class with a
 `print` method) describing the design’s sources of variation. -
 `R/create_buffers.R` (`add_buffers`) — adds buffer plots
-(edge/rows/columns/blocks) to a design layout. - `R/export_excel.R`
-(`export_design_to_excel`) — writes a design to a styled workbook. -
+(edge/rows/columns/blocks) to a design layout. -
+`R/export_design_to_excel.R` (`export_design_to_excel`) — writes a
+design to a styled workbook. -
 [`design()`](https://biometryhub.github.io/biometryassist/reference/design.md)
 returns a list of class `design` containing `$design` (data frame),
 `$plot.des` (ggplot/patchwork), `$satab`, and optionally `$seed`.

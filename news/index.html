@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">biometryassist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/installing-asreml-r.html">Installing ASReml-R</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-multiple-comparisons.html">Choosing and interpreting multiple comparisons</a></li>
     <li><a class="dropdown-item" href="../articles/plot_annotation.html">Adding Orientation Arrows and Annotations to Field Layout Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/variogram.html">Model Fitting Using the Sample Variogram</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -43,6 +44,23 @@
       <small>Source: <a href="https://github.com/biometryhub/biometryassist/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.5.2" id="biometryassist-152">biometryassist 1.5.2<a class="anchor" aria-label="anchor" href="#biometryassist-152"></a></h2><p class="text-muted">CRAN release: 2026-12-04</p>
+<div class="section level3">
+<h3 id="major-changes-1-5-2">Major Changes<a class="anchor" aria-label="anchor" href="#major-changes-1-5-2"></a></h3>
+<ul><li>New function <code><a href="../reference/compare_transformations.html">compare_transformations()</a></code> to compare response transformations for an <code>asreml</code> model. It refits the model under each transformation and compares their adjusted REML log-likelihoods, with an optional Box-Cox profile. (<a href="https://github.com/biometryhub/biometryassist/issues/211" class="external-link">#211</a>)</li>
+<li>New function <code><a href="../reference/export_comparisons_to_excel.html">export_comparisons_to_excel()</a></code> to save the results of <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>, <code><a href="../reference/pairwise_comparisons.html">pairwise_comparisons()</a></code> and <code><a href="../reference/reference_comparisons.html">reference_comparisons()</a></code> to an Excel workbook, one sheet per call. The workbook is created if it doesn’t exist and is otherwise updated in place, replacing any sheet of the same name. (<a href="https://github.com/biometryhub/biometryassist/issues/209" class="external-link">#209</a>)</li>
+<li>New vignette, “Model Fitting Using the Sample Variogram”, describing variograms and how to interpret them, thanks to <a href="https://github.com/William-Pincombe" class="external-link">@William-Pincombe</a>. (<a href="https://github.com/biometryhub/biometryassist/issues/11" class="external-link">#11</a>)</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-5-2">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-5-2"></a></h3>
+<ul><li>
+<code>resplot(call = TRUE)</code> no longer shows the starting values that <code><a href="https://rdrr.io/r/stats/update.html" class="external-link">update()</a></code> adds to an <code>asreml</code> model’s call (<code>G.param = &lt;model&gt;$G.param</code>, <code>R.param = ...</code>). Previously these appeared whenever the model was named anything other than <code>model.asr</code>. Starting-value tables you supply yourself are still shown, since they change the model. (<a href="https://github.com/biometryhub/biometryassist/issues/207" class="external-link">#207</a>)</li>
+<li>
+<code><a href="../reference/autoplot.html">autoplot()</a></code> for <code><a href="../reference/reference_comparisons.html">reference_comparisons()</a></code> output no longer loses the significance asterisks when the y-axis labels are changed with <code><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">scale_y_discrete()</a></code>. The asterisks are now drawn as a plot layer and are slightly larger; on unfaceted plots they sit beside the level labels inside the plot area. (<a href="https://github.com/biometryhub/biometryassist/issues/204" class="external-link">#204</a>)</li>
+<li>Fixed test failures reported by CRAN after sommer 4.5 moved the <code>verbose</code> argument of <code>mmes()</code> into <code>mmes_control()</code>. The tests now work with sommer versions before and after this change; package code was not affected. (<a href="https://github.com/biometryhub/biometryassist/issues/210" class="external-link">#210</a>)</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.5.1" id="biometryassist-151">biometryassist 1.5.1<a class="anchor" aria-label="anchor" href="#biometryassist-151"></a></h2><p class="text-muted">CRAN release: 2026-10-07</p>
 <div class="section level3">
@@ -80,7 +98,7 @@
 <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>: the <code>plot</code>, <code>label_height</code>, <code>rotation</code>, <code>save</code>, and <code>savename</code> arguments are now <strong>deprecated</strong> and will be removed in a future version. Use <code>autoplot(&lt;result&gt;)</code> for plotting (pass <code>label_height</code> and <code>rotation</code> there), and <code>write.csv(result$predictions, "file.csv")</code> for saving. The <code>pred</code>, <code>order</code>, and <code>pred.obj</code> arguments were deprecated in 1.1.0 or earlier and have now been <strong>removed</strong>.</li>
 <li>
 <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> gains an <code>adjust</code> argument to choose the p-value adjustment method (any <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> method, in addition to the default Tukey’s HSD), and a <code>by</code> argument to run comparisons independently within groups.</li>
-<li>Added support for <code>aovlist</code> and <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code> models in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/107" class="external-link">#107</a>).</li>
+<li>Added support for <code>aovlist</code> and <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code> models in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/107" class="external-link">#107</a>)</li>
 <li>Broadened model-engine support across both workflows to bring <code><a href="../reference/resplot.html">resplot()</a></code> and the comparison functions (<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>, <code><a href="../reference/pairwise_comparisons.html">pairwise_comparisons()</a></code>, <code><a href="../reference/reference_comparisons.html">reference_comparisons()</a></code>) closer to parity:
 <ul><li>The comparison functions now support <code>afex</code> (<code>afex_aov</code>), <code>glmmTMB</code>, and sommer’s <code>mmes()</code> models. <code>glmmTMB</code> predictions are on the link scale with asymptotic degrees of freedom (supply <code>trans</code> to back-transform); sommer <code>mmes()</code> predictions and SEDs come from sommer’s native <code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code>, also with asymptotic degrees of freedom.</li>
 <li>
@@ -103,11 +121,12 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-5-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-5-0"></a></h3>
-<ul><li>Fixed an issue where asreml doesn’t install properly on macOS because the link isn’t constructed properly. (<a href="https://github.com/biometryhub/biometryassist/issues/163" class="external-link">#163</a>)</li>
-<li>Fixed Skeletal ANOVA table not showing 2 way interactions for 3 way factorials (<a href="https://github.com/biometryhub/biometryassist/issues/171" class="external-link">#171</a>)</li>
-<li>Colours are now consistent between the output of designs printed with <code><a href="../reference/autoplot.html">autoplot()</a></code> and the <code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code> function. (<a href="https://github.com/biometryhub/biometryassist/issues/170" class="external-link">#170</a>)</li>
-<li>The <code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code> function is now less fragile. It can handle design objects and data frames as input, and alternative names for the row and column columns. (<a href="https://github.com/biometryhub/biometryassist/issues/168" class="external-link">#168</a> and <a href="https://github.com/biometryhub/biometryassist/issues/172" class="external-link">#172</a>)</li>
-<li>Fixed a bug where asreml models didn’t report the correct number of residual points in <code><a href="../reference/resplot.html">resplot()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/167" class="external-link">#167</a>)</li>
+<ul><li>Fixed <code><a href="../reference/install_asreml.html">install_asreml()</a></code> failing to install ASReml-R on macOS because the download link was constructed incorrectly. (<a href="https://github.com/biometryhub/biometryassist/issues/163" class="external-link">#163</a>)</li>
+<li>Fixed the skeletal ANOVA table not showing two-way interactions for three-way factorial designs. (<a href="https://github.com/biometryhub/biometryassist/issues/171" class="external-link">#171</a>)</li>
+<li>Colours are now consistent between designs plotted with <code><a href="../reference/autoplot.html">autoplot()</a></code> and those exported with <code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/170" class="external-link">#170</a>)</li>
+<li>
+<code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code> is now less fragile. It accepts both design objects and data frames as input, and alternative names for the row and column columns. (<a href="https://github.com/biometryhub/biometryassist/issues/168" class="external-link">#168</a>, <a href="https://github.com/biometryhub/biometryassist/issues/172" class="external-link">#172</a>)</li>
+<li>Fixed <code><a href="../reference/resplot.html">resplot()</a></code> reporting the wrong number of residual points for <code>asreml</code> models. (<a href="https://github.com/biometryhub/biometryassist/issues/167" class="external-link">#167</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -115,49 +134,50 @@
 <div class="section level3">
 <h3 id="major-changes-1-4-0">Major Changes<a class="anchor" aria-label="anchor" href="#major-changes-1-4-0"></a></h3>
 <ul><li>Deprecated <code><a href="../reference/des_info.html">des_info()</a></code>. This function has been superseded by <code><a href="../reference/design.html">design()</a></code>, and will be removed in a future version.</li>
-<li>Implement <code>arcsin</code> transformation handling in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/60" class="external-link">#60</a>).</li>
-<li>Demonstrated how to add orientation information to design plots via a vignette (<a href="https://github.com/biometryhub/biometryassist/issues/126" class="external-link">#126</a>).</li>
-<li>Major refactoring of <code><a href="../reference/design.html">design()</a></code> in preparation for moving to a new backend later (<a href="https://github.com/biometryhub/biometryassist/issues/102" class="external-link">#102</a>). No user-facing changes.</li>
-<li>Added strip-plot designs (<a href="https://github.com/biometryhub/biometryassist/issues/134" class="external-link">#134</a>).</li>
-<li>Enabled output of p-value matrix from <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. This required changing the <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> output object to a list, but printing to console and autoplot(<multiple_comparisons>) still work as before (<a href="https://github.com/biometryhub/biometryassist/issues/22" class="external-link">#22</a>).</multiple_comparisons></li>
+<li>Implemented <code>arcsin</code> transformation handling in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/60" class="external-link">#60</a>)</li>
+<li>Added a vignette demonstrating how to add orientation information to design plots. (<a href="https://github.com/biometryhub/biometryassist/issues/126" class="external-link">#126</a>)</li>
+<li>Major refactoring of <code><a href="../reference/design.html">design()</a></code> in preparation for moving to a new backend. No user-facing changes. (<a href="https://github.com/biometryhub/biometryassist/issues/102" class="external-link">#102</a>)</li>
+<li>Added strip-plot designs. (<a href="https://github.com/biometryhub/biometryassist/issues/134" class="external-link">#134</a>)</li>
+<li>
+<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> can now output the matrix of p-values. This required changing the output object to a list, but printing to the console and <code><a href="../reference/autoplot.html">autoplot()</a></code> still work as before. (<a href="https://github.com/biometryhub/biometryassist/issues/22" class="external-link">#22</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="minor-changes-1-4-0">Minor Changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-4-0"></a></h3>
-<ul><li>Add interval type ‘none’ for <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/125" class="external-link">#125</a>).</li>
-<li>Added a print method for <code><a href="../reference/satab.html">satab()</a></code> to reliably get the same output (<a href="https://github.com/biometryhub/biometryassist/issues/133" class="external-link">#133</a>).</li>
-<li>Switched from <code>cowplot</code> to <code>patchwork</code> to speed up <code><a href="../reference/resplot.html">resplot()</a></code> (and <code><a href="../reference/variogram.html">variogram()</a></code>) (<a href="https://github.com/biometryhub/biometryassist/issues/29" class="external-link">#29</a>).</li>
-<li>Added and refactored numerous tests throughout to achieve 100% test coverage and speed up tests (<a href="https://github.com/biometryhub/biometryassist/issues/104" class="external-link">#104</a>, <a href="https://github.com/biometryhub/biometryassist/issues/143" class="external-link">#143</a>, <a href="https://github.com/biometryhub/biometryassist/issues/144" class="external-link">#144</a>, <a href="https://github.com/biometryhub/biometryassist/issues/135" class="external-link">#135</a>, <a href="https://github.com/biometryhub/biometryassist/issues/148" class="external-link">#148</a>)</li>
-<li>Added asreml downloads for more operating systems and versions (<a href="https://github.com/biometryhub/biometryassist/issues/158" class="external-link">#158</a>).</li>
+<ul><li>Added interval type <code>"none"</code> to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/125" class="external-link">#125</a>)</li>
+<li>Added a print method for <code><a href="../reference/satab.html">satab()</a></code> so its output is consistent. (<a href="https://github.com/biometryhub/biometryassist/issues/133" class="external-link">#133</a>)</li>
+<li>Switched from <code>cowplot</code> to <code>patchwork</code> to speed up <code><a href="../reference/resplot.html">resplot()</a></code> and <code><a href="../reference/variogram.html">variogram()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/29" class="external-link">#29</a>)</li>
+<li>Added and refactored tests throughout to reach 100% test coverage and speed up the test suite. (<a href="https://github.com/biometryhub/biometryassist/issues/104" class="external-link">#104</a>, <a href="https://github.com/biometryhub/biometryassist/issues/135" class="external-link">#135</a>, <a href="https://github.com/biometryhub/biometryassist/issues/143" class="external-link">#143</a>, <a href="https://github.com/biometryhub/biometryassist/issues/144" class="external-link">#144</a>, <a href="https://github.com/biometryhub/biometryassist/issues/148" class="external-link">#148</a>)</li>
+<li>Added ASReml-R downloads for more operating systems and versions. (<a href="https://github.com/biometryhub/biometryassist/issues/158" class="external-link">#158</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-4-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-4-0"></a></h3>
-<ul><li>Fixed a bug where hex colours don’t work with <code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/124" class="external-link">#124</a>).</li>
-<li>Fixed a bug where buffers weren’t added to the plot if they are added after initial design creation (<a href="https://github.com/biometryhub/biometryassist/issues/123" class="external-link">#123</a>).</li>
-<li>Fixed a bug in <code><a href="../reference/install_asreml.html">install_asreml()</a></code> where it threw an error with more than one new version (<a href="https://github.com/biometryhub/biometryassist/issues/122" class="external-link">#122</a>).</li>
-<li>Fixed a bug where <code>calculate_differences()</code> clashed with package “MuMIn” (<a href="https://github.com/biometryhub/biometryassist/issues/131" class="external-link">#131</a>).</li>
+<ul><li>Fixed hex colours not working with <code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/124" class="external-link">#124</a>)</li>
+<li>Fixed buffers not being plotted when they are added after the design is created. (<a href="https://github.com/biometryhub/biometryassist/issues/123" class="external-link">#123</a>)</li>
+<li>Fixed <code><a href="../reference/install_asreml.html">install_asreml()</a></code> throwing an error when more than one new version is available. (<a href="https://github.com/biometryhub/biometryassist/issues/122" class="external-link">#122</a>)</li>
+<li>Fixed <code>calculate_differences()</code> clashing with the MuMIn package. (<a href="https://github.com/biometryhub/biometryassist/issues/131" class="external-link">#131</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.3" id="biometryassist-133">biometryassist 1.3.3<a class="anchor" aria-label="anchor" href="#biometryassist-133"></a></h2><p class="text-muted">CRAN release: 2025-09-15</p>
 <div class="section level3">
 <h3 id="bug-fixes-1-3-3">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-3"></a></h3>
-<ul><li>Fixing test issues identified by CRAN after ggplot2 4.0.0 release</li>
+<ul><li>Fixed test failures reported by CRAN after the ggplot2 4.0.0 release.</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.2" id="biometryassist-132">biometryassist 1.3.2<a class="anchor" aria-label="anchor" href="#biometryassist-132"></a></h2><p class="text-muted">CRAN release: 2025-09-11</p>
 <div class="section level3">
 <h3 id="bug-fixes-1-3-2">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-2"></a></h3>
-<ul><li>Updates to tests and histograms for compatibility with upcoming ggplot2 release.</li>
-<li>Fixed a bug where standard errors that were too small would produce plots with missing upper or lower confidence limits due to rounding the SE to zero. (<a href="https://github.com/biometryhub/biometryassist/issues/119" class="external-link">#119</a>)</li>
-<li>Fixed a bug that made rotated axis labels overlap the plot area (<a href="https://github.com/biometryhub/biometryassist/issues/113" class="external-link">#113</a>)</li>
+<ul><li>Updated tests and histograms for compatibility with the upcoming ggplot2 release.</li>
+<li>Fixed very small standard errors producing plots with missing upper or lower confidence limits, because the SE was rounded to zero. (<a href="https://github.com/biometryhub/biometryassist/issues/119" class="external-link">#119</a>)</li>
+<li>Fixed rotated axis labels overlapping the plot area. (<a href="https://github.com/biometryhub/biometryassist/issues/113" class="external-link">#113</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.1" id="biometryassist-131">biometryassist 1.3.1<a class="anchor" aria-label="anchor" href="#biometryassist-131"></a></h2><p class="text-muted">CRAN release: 2025-07-04</p>
 <div class="section level3">
 <h3 id="bug-fixes-1-3-1">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-1"></a></h3>
-<ul><li>Update to ensure compatibility with upcoming ggplot2 release (<a href="https://github.com/biometryhub/biometryassist/issues/111" class="external-link">#111</a>)</li>
+<ul><li>Updated for compatibility with the upcoming ggplot2 release. (<a href="https://github.com/biometryhub/biometryassist/issues/111" class="external-link">#111</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -165,21 +185,22 @@
 <div class="section level3">
 <h3 id="major-changes-1-3-0">Major Changes<a class="anchor" aria-label="anchor" href="#major-changes-1-3-0"></a></h3>
 <ul><li>Switched to using S3 methods for <code><a href="../reference/resplot.html">resplot()</a></code> to enable easier expansion to different models in future. (<a href="https://github.com/biometryhub/biometryassist/issues/100" class="external-link">#100</a>)</li>
-<li>Introduced a new function <code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code>. An excel file can now be created from a design dataframe, instead of just a graphical plot. (<a href="https://github.com/biometryhub/biometryassist/issues/74" class="external-link">#74</a>)</li>
-<li>Introduced a new comparison interval type in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. The new option <code>int.type = 'tukey'</code> will now create comparison intervals using Tukey’s distribution rather than a <em>t</em>-distribution for a regular confidence interval. This has been a point of confusion when intervals don’t overlap but share letters. (<a href="https://github.com/biometryhub/biometryassist/issues/66" class="external-link">#66</a>)</li>
+<li>New function <code><a href="../reference/export_design_to_excel.html">export_design_to_excel()</a></code> to write a design data frame to an Excel file, rather than only a graphical plot. (<a href="https://github.com/biometryhub/biometryassist/issues/74" class="external-link">#74</a>)</li>
+<li>Added a new comparison interval type to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. <code>int.type = "tukey"</code> creates comparison intervals using Tukey’s distribution rather than the <em>t</em>-distribution of a regular confidence interval. This addresses the confusion when intervals don’t overlap but share letters. (<a href="https://github.com/biometryhub/biometryassist/issues/66" class="external-link">#66</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="minor-changes-1-3-0">Minor Changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-3-0"></a></h3>
-<ul><li>Model inputs are now checked for potential transformations that haven’t been supplied in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/83" class="external-link">#83</a>)</li>
-<li>Enabled a <code>verbose</code> option for the <code>quiet</code> parameter in <code><a href="../reference/install_asreml.html">install_asreml()</a></code> to give more detailed output when required. (<a href="https://github.com/biometryhub/biometryassist/issues/81" class="external-link">#81</a>)</li>
-<li>Added ability to group multiple resplots and variograms into a single grid via a <code>onepage</code> argument. (<a href="https://github.com/biometryhub/biometryassist/issues/73" class="external-link">#73</a>)</li>
-<li>Buffer plots are now implemented within the design data frame, rather than just the plotting logic (<a href="https://github.com/biometryhub/biometryassist/issues/68" class="external-link">#68</a>)</li>
+<ul><li>
+<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> now checks the model for transformations of the response that haven’t been supplied. (<a href="https://github.com/biometryhub/biometryassist/issues/83" class="external-link">#83</a>)</li>
+<li>Added a <code>"verbose"</code> option to the <code>quiet</code> argument of <code><a href="../reference/install_asreml.html">install_asreml()</a></code> to give more detailed output when required. (<a href="https://github.com/biometryhub/biometryassist/issues/81" class="external-link">#81</a>)</li>
+<li>Added the ability to group multiple residual plots and variograms into a single grid via a <code>onepage</code> argument. (<a href="https://github.com/biometryhub/biometryassist/issues/73" class="external-link">#73</a>)</li>
+<li>Buffer plots are now included in the design data frame, rather than only in the plotting logic. (<a href="https://github.com/biometryhub/biometryassist/issues/68" class="external-link">#68</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-3-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-3-0"></a></h3>
-<ul><li>Fixed a bug introduced in v1.2.2 where arguments weren’t passed through properly to asreml. (<a href="https://github.com/biometryhub/biometryassist/issues/98" class="external-link">#98</a>)</li>
-<li>Fixed a bug which broke the messages about deprecated parameters in resplot. (<a href="https://github.com/biometryhub/biometryassist/issues/97" class="external-link">#97</a>)</li>
-<li>Fixed a long-standing bug where logl_test would work if random terms were given in resid. (<a href="https://github.com/biometryhub/biometryassist/issues/7" class="external-link">#7</a>)</li>
+<ul><li>Fixed a bug introduced in v1.2.2 where arguments weren’t passed through properly to <code>asreml()</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/98" class="external-link">#98</a>)</li>
+<li>Fixed a bug that broke the messages about deprecated arguments in <code><a href="../reference/resplot.html">resplot()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/97" class="external-link">#97</a>)</li>
+<li>Fixed a long-standing bug where <code><a href="../reference/logl_test.html">logl_test()</a></code> would run even if random terms were given in <code>resid</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/7" class="external-link">#7</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -190,16 +211,16 @@
 </ul></div>
 <div class="section level3">
 <h3 id="minor-changes-1-2-2">Minor Changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-2-2"></a></h3>
-<ul><li>Added ability to produce column plots from <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/90" class="external-link">#90</a>)</li>
-<li>Add option in multiple_comparisons() to disable letter comparisons (<a href="https://github.com/biometryhub/biometryassist/issues/85" class="external-link">#85</a>)</li>
-<li>Enable custom colour palettes for design plots (<a href="https://github.com/biometryhub/biometryassist/issues/84" class="external-link">#84</a>)</li>
+<ul><li>Added the ability to produce column plots from <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/90" class="external-link">#90</a>)</li>
+<li>Added an option to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> to disable letter comparisons. (<a href="https://github.com/biometryhub/biometryassist/issues/85" class="external-link">#85</a>)</li>
+<li>Enabled custom colour palettes for design plots. (<a href="https://github.com/biometryhub/biometryassist/issues/84" class="external-link">#84</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-2-2">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-2-2"></a></h3>
-<ul><li>Fixed CRAN warnings due to changes in the sommer package (<a href="https://github.com/biometryhub/biometryassist/issues/89" class="external-link">#89</a>)</li>
-<li>Fixed errors in <code><a href="https://rdrr.io/r/stats/shapiro.test.html" class="external-link">shapiro.test()</a></code> within <code><a href="../reference/resplot.html">resplot()</a></code> with too many data points (<a href="https://github.com/biometryhub/biometryassist/issues/87" class="external-link">#87</a>)</li>
-<li>Fixed a bug where <code><a href="../reference/heat_map.html">heat_map()</a></code> didn’t work properly with factor columns (<a href="https://github.com/biometryhub/biometryassist/issues/86" class="external-link">#86</a>)</li>
-<li>Split-plot design dataframe doesn’t have the required columns (<a href="https://github.com/biometryhub/biometryassist/issues/82" class="external-link">#82</a>)</li>
+<ul><li>Fixed CRAN warnings caused by changes in the sommer package. (<a href="https://github.com/biometryhub/biometryassist/issues/89" class="external-link">#89</a>)</li>
+<li>Fixed errors from <code><a href="https://rdrr.io/r/stats/shapiro.test.html" class="external-link">shapiro.test()</a></code> within <code><a href="../reference/resplot.html">resplot()</a></code> when there are too many data points. (<a href="https://github.com/biometryhub/biometryassist/issues/87" class="external-link">#87</a>)</li>
+<li>Fixed <code><a href="../reference/heat_map.html">heat_map()</a></code> not working properly with factor columns. (<a href="https://github.com/biometryhub/biometryassist/issues/86" class="external-link">#86</a>)</li>
+<li>Fixed the split-plot design data frame missing required columns. (<a href="https://github.com/biometryhub/biometryassist/issues/82" class="external-link">#82</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -213,34 +234,39 @@
 <h2 class="pkg-version" data-toc-text="1.2.0" id="biometryassist-120">biometryassist 1.2.0<a class="anchor" aria-label="anchor" href="#biometryassist-120"></a></h2><p class="text-muted">CRAN release: 2024-05-31</p>
 <div class="section level3">
 <h3 id="major-changes-1-2-0">Major Changes<a class="anchor" aria-label="anchor" href="#major-changes-1-2-0"></a></h3>
-<ul><li>Introduced the <code><a href="../reference/summary_graph.html">summary_graph()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/75" class="external-link">#75</a>) and <code><a href="../reference/heat_map.html">heat_map()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/19" class="external-link">#19</a>) functions</li>
-<li>Enabled arbitrary <code>row</code>, <code>column</code>, <code>block</code> and <code>treatment</code> columns to be provided in the <code><a href="../reference/autoplot.design.html">autoplot.design()</a></code> function, to enable more general plotting of designs. (<a href="https://github.com/biometryhub/biometryassist/issues/28" class="external-link">#28</a>)</li>
+<ul><li>New functions <code><a href="../reference/summary_graph.html">summary_graph()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/75" class="external-link">#75</a>) and <code><a href="../reference/heat_map.html">heat_map()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/19" class="external-link">#19</a>).</li>
+<li>
+<code><a href="../reference/autoplot.design.html">autoplot.design()</a></code> now accepts arbitrary <code>row</code>, <code>column</code>, <code>block</code> and <code>treatment</code> columns, enabling more general plotting of designs. (<a href="https://github.com/biometryhub/biometryassist/issues/28" class="external-link">#28</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="minor-changes-1-2-0">Minor Changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-2-0"></a></h3>
-<ul><li>Implemented the ability to plot designs with buffer plots. (<a href="https://github.com/biometryhub/biometryassist/issues/68" class="external-link">#68</a>)</li>
-<li>Changed <code><a href="../reference/install_asreml.html">install_asreml()</a></code> to check if there is a later version before downloading.</li>
-<li>Enabled non-standard evaluation input of column names in <code><a href="../reference/autoplot.design.html">autoplot.design()</a></code>.</li>
+<ul><li>Added the ability to plot designs with buffer plots. (<a href="https://github.com/biometryhub/biometryassist/issues/68" class="external-link">#68</a>)</li>
+<li>
+<code><a href="../reference/install_asreml.html">install_asreml()</a></code> now checks whether a later version is available before downloading.</li>
+<li>
+<code><a href="../reference/autoplot.design.html">autoplot.design()</a></code> now accepts column names via non-standard evaluation.</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.3" id="biometryassist-113">biometryassist 1.1.3<a class="anchor" aria-label="anchor" href="#biometryassist-113"></a></h2><p class="text-muted">CRAN release: 2023-07-19</p>
 <div class="section level3">
 <h3 id="bug-fixes-1-1-3">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-3"></a></h3>
-<ul><li>Better checking of column names in data provided to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> to prevent breaking. (<a href="https://github.com/biometryhub/biometryassist/issues/53" class="external-link">#53</a>)</li>
-<li>Updated install_asreml() to work with ARM chip macOS devices. (<a href="https://github.com/biometryhub/biometryassist/issues/54" class="external-link">#54</a>)</li>
-<li>Wrote a vignette with instructions for installing ASReml-R. (<a href="https://github.com/biometryhub/biometryassist/issues/55" class="external-link">#55</a>)</li>
-<li>Fixed variogram to enable it to work with dsum models (i.e. MET models). (<a href="https://github.com/biometryhub/biometryassist/issues/61" class="external-link">#61</a>)</li>
+<ul><li>Improved checking of column names in data provided to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>, to prevent errors. (<a href="https://github.com/biometryhub/biometryassist/issues/53" class="external-link">#53</a>)</li>
+<li>Updated <code><a href="../reference/install_asreml.html">install_asreml()</a></code> to work on ARM-based macOS devices. (<a href="https://github.com/biometryhub/biometryassist/issues/54" class="external-link">#54</a>)</li>
+<li>Added a vignette with instructions for installing ASReml-R. (<a href="https://github.com/biometryhub/biometryassist/issues/55" class="external-link">#55</a>)</li>
+<li>
+<code><a href="../reference/variogram.html">variogram()</a></code> now works with <code>dsum()</code> models (i.e. MET models). (<a href="https://github.com/biometryhub/biometryassist/issues/61" class="external-link">#61</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.2" id="biometryassist-112">biometryassist 1.1.2<a class="anchor" aria-label="anchor" href="#biometryassist-112"></a></h2><p class="text-muted">CRAN release: 2022-11-25</p>
 <div class="section level3">
 <h3 id="bug-fixes-1-1-2">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-2"></a></h3>
-<ul><li>Fixed a bug introduced due to a change in names by <code>predictmeans()</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/50" class="external-link">#50</a>)</li>
-<li>Added a check for missing <code>ar1()</code> component in <code><a href="../reference/variogram.html">variogram()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/49" class="external-link">#49</a>)</li>
-<li>Added an error check for terms provided in the wrong order to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> via <code>classify</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/48" class="external-link">#48</a>)</li>
-<li>Checked if model needs the <code>present</code> argument passed to <code>predict.asreml()</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/41" class="external-link">#41</a>)</li>
+<ul><li>Fixed a bug introduced by a change in names in <code>predictmeans()</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/50" class="external-link">#50</a>)</li>
+<li>Added a check for a missing <code>ar1()</code> component in <code><a href="../reference/variogram.html">variogram()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/49" class="external-link">#49</a>)</li>
+<li>Added an error check for terms provided to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> in the wrong order via <code>classify</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/48" class="external-link">#48</a>)</li>
+<li>
+<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> now checks whether the model needs the <code>present</code> argument passed to <code>predict.asreml()</code>. (<a href="https://github.com/biometryhub/biometryassist/issues/41" class="external-link">#41</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -248,19 +274,19 @@
 <div class="section level3">
 <h3 id="minor-changes-1-1-1">Minor Changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-1-1"></a></h3>
 <ul><li>
-<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> now accepts power transformations and automatically back-transforms. It gains a new argument <code>power</code> to provide the transformation power applied in the model to undo. This enables more general Box-Cox transformations. (<a href="https://github.com/biometryhub/biometryassist/issues/36" class="external-link">#36</a>)</li>
+<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> now accepts power transformations and automatically back-transforms them. Its new <code>power</code> argument gives the transformation power applied in the model, enabling more general Box-Cox transformations. (<a href="https://github.com/biometryhub/biometryassist/issues/36" class="external-link">#36</a>)</li>
 <li>
-<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> no longer produces an error when the <code>trans</code> argument is supplied and <code>offset</code> is not. It now produces a warning and sets <code>offset</code> to 0 when not provided. (<a href="https://github.com/biometryhub/biometryassist/issues/37" class="external-link">#37</a>)</li>
-<li>Added an option to turn off the start up message and version check. Add <code>options(biometryassist.check = FALSE)</code> to your .Rprofile file to disable. Partially fixes <a href="https://github.com/biometryhub/biometryassist/issues/6" class="external-link">#6</a>.</li>
-<li>Enabled new colour-blind friendly palettes (<a href="https://github.com/biometryhub/biometryassist/issues/39" class="external-link">#39</a>)</li>
+<code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> no longer errors when the <code>trans</code> argument is supplied without <code>offset</code>. It now gives a warning and sets <code>offset</code> to 0. (<a href="https://github.com/biometryhub/biometryassist/issues/37" class="external-link">#37</a>)</li>
+<li>Added an option to turn off the startup message and version check: add <code>options(biometryassist.check = FALSE)</code> to your <code>.Rprofile</code> file. Partially fixes <a href="https://github.com/biometryhub/biometryassist/issues/6" class="external-link">#6</a>.</li>
+<li>Added new colour-blind friendly palettes. (<a href="https://github.com/biometryhub/biometryassist/issues/39" class="external-link">#39</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-1-1">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-1"></a></h3>
-<ul><li>Updated the required version of rlang (&gt;=1.0.0)</li>
-<li>Fixed a bug that didn’t allow labels and the x axis to be rotated independently for <code><a href="../reference/autoplot.mct.html">autoplot.mct()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/35" class="external-link">#35</a>)</li>
-<li>Fixed an issue where treatment columns were not determined correctly in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> (<a href="https://github.com/biometryhub/biometryassist/issues/33" class="external-link">#33</a>)</li>
-<li>Fixed a problem with variograms displaying grey values where <code>NA</code>s have been produced. (<a href="https://github.com/biometryhub/biometryassist/issues/24" class="external-link">#24</a> and <a href="https://github.com/biometryhub/biometryassist/issues/25" class="external-link">#25</a>)</li>
-<li>Fixed some warnings that would be introduced with the forthcoming version of ggplot2 (<a href="https://github.com/biometryhub/biometryassist/issues/42" class="external-link">#42</a>)</li>
+<ul><li>Updated the required version of rlang (&gt;= 1.0.0).</li>
+<li>Fixed labels and the x-axis not being able to be rotated independently in <code><a href="../reference/autoplot.mct.html">autoplot.mct()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/35" class="external-link">#35</a>)</li>
+<li>Fixed treatment columns not being determined correctly in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/33" class="external-link">#33</a>)</li>
+<li>Fixed variograms displaying grey values where <code>NA</code>s were produced. (<a href="https://github.com/biometryhub/biometryassist/issues/24" class="external-link">#24</a>, <a href="https://github.com/biometryhub/biometryassist/issues/25" class="external-link">#25</a>)</li>
+<li>Fixed warnings that would have been introduced by the forthcoming version of ggplot2. (<a href="https://github.com/biometryhub/biometryassist/issues/42" class="external-link">#42</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -274,14 +300,16 @@
 <h3 id="minor-changes-1-1-0">Minor Changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-1-0"></a></h3>
 <ul><li>The <code>order</code> argument of <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> has been deprecated in favour of a new argument <code>descending</code>. This takes logical (<code>TRUE</code> or <code>FALSE</code>) values only, so <code>default</code> is no longer possible as it was producing incorrect results. (<a href="https://github.com/biometryhub/biometryassist/issues/8" class="external-link">#8</a>)</li>
 <li>
-<code><a href="../reference/biometryassist-deprecated.html">resplt()</a></code> has been deprecated in favour of <code><a href="../reference/resplot.html">resplot()</a></code> and will be removed in a future version (<a href="https://github.com/biometryhub/biometryassist/issues/20" class="external-link">#20</a>).</li>
-<li>Warnings about lack of convergence are no longer output in <code><a href="../reference/logl_test.html">logl_test()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/17" class="external-link">#17</a>)</li>
+<code><a href="../reference/biometryassist-deprecated.html">resplt()</a></code> has been deprecated in favour of <code><a href="../reference/resplot.html">resplot()</a></code> and will be removed in a future version. (<a href="https://github.com/biometryhub/biometryassist/issues/20" class="external-link">#20</a>)</li>
+<li>
+<code><a href="../reference/logl_test.html">logl_test()</a></code> no longer outputs warnings about lack of convergence. (<a href="https://github.com/biometryhub/biometryassist/issues/17" class="external-link">#17</a>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-1-1-0">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-0"></a></h3>
-<ul><li>Aliased levels are printed properly in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code> now. (<a href="https://github.com/biometryhub/biometryassist/issues/14" class="external-link">#14</a>)</li>
-<li>R.param and G.param are removed from the <code>asreml()</code> call on <code><a href="../reference/resplot.html">resplot()</a></code> if not explicitly provided. (<a href="https://github.com/biometryhub/biometryassist/issues/21" class="external-link">#21</a>)</li>
-<li>Fixed a bug where <code><a href="../reference/install_asreml.html">install_asreml()</a></code> would not work on macOS Monterey. (<a href="https://github.com/biometryhub/biometryassist/issues/16" class="external-link">#16</a>)</li>
+<ul><li>Aliased levels are now printed properly in <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>. (<a href="https://github.com/biometryhub/biometryassist/issues/14" class="external-link">#14</a>)</li>
+<li>
+<code>R.param</code> and <code>G.param</code> are removed from the <code>asreml()</code> call shown by <code><a href="../reference/resplot.html">resplot()</a></code> if not explicitly provided. (<a href="https://github.com/biometryhub/biometryassist/issues/21" class="external-link">#21</a>)</li>
+<li>Fixed <code><a href="../reference/install_asreml.html">install_asreml()</a></code> not working on macOS Monterey. (<a href="https://github.com/biometryhub/biometryassist/issues/16" class="external-link">#16</a>)</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -289,14 +317,11 @@
 <div class="section level3">
 <h3 id="minor-changes-1-0-0">Minor Changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-0-0"></a></h3>
 <ul><li>
-<code>mct.out()</code> has been renamed to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>
-</li>
+<code>mct.out()</code> has been renamed to <code><a href="../reference/multiple_comparisons.html">multiple_comparisons()</a></code>.</li>
 <li>
-<code>logl.test()</code> has been renamed to <code><a href="../reference/logl_test.html">logl_test()</a></code>
-</li>
+<code>logl.test()</code> has been renamed to <code><a href="../reference/logl_test.html">logl_test()</a></code>.</li>
 <li>
-<code>des.info()</code> has been renamed to <code><a href="../reference/des_info.html">des_info()</a></code>
-</li>
+<code>des.info()</code> has been renamed to <code><a href="../reference/des_info.html">des_info()</a></code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="previous-versions-1-0-0">Previous versions<a class="anchor" aria-label="anchor" href="#previous-versions-1-0-0"></a></h3>

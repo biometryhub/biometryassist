@@ -1,5 +1,58 @@
 # Changelog
 
+## biometryassist 1.5.2
+
+CRAN release: 2026-12-04
+
+### Major Changes
+
+- New function
+  [`compare_transformations()`](https://biometryhub.github.io/biometryassist/reference/compare_transformations.md)
+  to compare response transformations for an `asreml` model. It refits
+  the model under each transformation and compares their adjusted REML
+  log-likelihoods, with an optional Box-Cox profile.
+  ([\#211](https://github.com/biometryhub/biometryassist/issues/211))
+- New function
+  [`export_comparisons_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_comparisons_to_excel.md)
+  to save the results of
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md),
+  [`pairwise_comparisons()`](https://biometryhub.github.io/biometryassist/reference/pairwise_comparisons.md)
+  and
+  [`reference_comparisons()`](https://biometryhub.github.io/biometryassist/reference/reference_comparisons.md)
+  to an Excel workbook, one sheet per call. The workbook is created if
+  it doesn’t exist and is otherwise updated in place, replacing any
+  sheet of the same name.
+  ([\#209](https://github.com/biometryhub/biometryassist/issues/209))
+- New vignette, “Model Fitting Using the Sample Variogram”, describing
+  variograms and how to interpret them, thanks to
+  [@William-Pincombe](https://github.com/William-Pincombe).
+  ([\#11](https://github.com/biometryhub/biometryassist/issues/11))
+
+### Bug Fixes
+
+- `resplot(call = TRUE)` no longer shows the starting values that
+  [`update()`](https://rdrr.io/r/stats/update.html) adds to an `asreml`
+  model’s call (`G.param = <model>$G.param`, `R.param = ...`).
+  Previously these appeared whenever the model was named anything other
+  than `model.asr`. Starting-value tables you supply yourself are still
+  shown, since they change the model.
+  ([\#207](https://github.com/biometryhub/biometryassist/issues/207))
+- [`autoplot()`](https://biometryhub.github.io/biometryassist/reference/autoplot.md)
+  for
+  [`reference_comparisons()`](https://biometryhub.github.io/biometryassist/reference/reference_comparisons.md)
+  output no longer loses the significance asterisks when the y-axis
+  labels are changed with
+  [`scale_y_discrete()`](https://ggplot2.tidyverse.org/reference/scale_discrete.html).
+  The asterisks are now drawn as a plot layer and are slightly larger;
+  on unfaceted plots they sit beside the level labels inside the plot
+  area.
+  ([\#204](https://github.com/biometryhub/biometryassist/issues/204))
+- Fixed test failures reported by CRAN after sommer 4.5 moved the
+  `verbose` argument of `mmes()` into `mmes_control()`. The tests now
+  work with sommer versions before and after this change; package code
+  was not affected.
+  ([\#210](https://github.com/biometryhub/biometryassist/issues/210))
+
 ## biometryassist 1.5.1
 
 CRAN release: 2026-10-07
@@ -105,8 +158,8 @@ CRAN release: 2026-06-17
   to run comparisons independently within groups.
 - Added support for `aovlist` and
   [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) models in
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  ([\#107](https://github.com/biometryhub/biometryassist/issues/107)).
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
+  ([\#107](https://github.com/biometryhub/biometryassist/issues/107))
 - Broadened model-engine support across both workflows to bring
   [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md)
   and the comparison functions
@@ -188,27 +241,27 @@ CRAN release: 2026-06-17
 
 ### Bug Fixes
 
-- Fixed an issue where asreml doesn’t install properly on macOS because
-  the link isn’t constructed properly.
+- Fixed
+  [`install_asreml()`](https://biometryhub.github.io/biometryassist/reference/install_asreml.md)
+  failing to install ASReml-R on macOS because the download link was
+  constructed incorrectly.
   ([\#163](https://github.com/biometryhub/biometryassist/issues/163))
-- Fixed Skeletal ANOVA table not showing 2 way interactions for 3 way
-  factorials
+- Fixed the skeletal ANOVA table not showing two-way interactions for
+  three-way factorial designs.
   ([\#171](https://github.com/biometryhub/biometryassist/issues/171))
-- Colours are now consistent between the output of designs printed with
+- Colours are now consistent between designs plotted with
   [`autoplot()`](https://biometryhub.github.io/biometryassist/reference/autoplot.md)
-  and the
-  [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md)
-  function.
+  and those exported with
+  [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md).
   ([\#170](https://github.com/biometryhub/biometryassist/issues/170))
-- The
-  [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md)
-  function is now less fragile. It can handle design objects and data
-  frames as input, and alternative names for the row and column columns.
-  ([\#168](https://github.com/biometryhub/biometryassist/issues/168) and
+- [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md)
+  is now less fragile. It accepts both design objects and data frames as
+  input, and alternative names for the row and column columns.
+  ([\#168](https://github.com/biometryhub/biometryassist/issues/168),
   [\#172](https://github.com/biometryhub/biometryassist/issues/172))
-- Fixed a bug where asreml models didn’t report the correct number of
-  residual points in
-  [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md).
+- Fixed
+  [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md)
+  reporting the wrong number of residual points for `asreml` models.
   ([\#167](https://github.com/biometryhub/biometryassist/issues/167))
 
 ## biometryassist 1.4.0
@@ -222,66 +275,63 @@ CRAN release: 2026-02-03
   This function has been superseded by
   [`design()`](https://biometryhub.github.io/biometryassist/reference/design.md),
   and will be removed in a future version.
-- Implement `arcsin` transformation handling in
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  ([\#60](https://github.com/biometryhub/biometryassist/issues/60)).
-- Demonstrated how to add orientation information to design plots via a
-  vignette
-  ([\#126](https://github.com/biometryhub/biometryassist/issues/126)).
+- Implemented `arcsin` transformation handling in
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
+  ([\#60](https://github.com/biometryhub/biometryassist/issues/60))
+- Added a vignette demonstrating how to add orientation information to
+  design plots.
+  ([\#126](https://github.com/biometryhub/biometryassist/issues/126))
 - Major refactoring of
   [`design()`](https://biometryhub.github.io/biometryassist/reference/design.md)
-  in preparation for moving to a new backend later
-  ([\#102](https://github.com/biometryhub/biometryassist/issues/102)).
-  No user-facing changes.
-- Added strip-plot designs
-  ([\#134](https://github.com/biometryhub/biometryassist/issues/134)).
-- Enabled output of p-value matrix from
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
-  This required changing the
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  output object to a list, but printing to console and autoplot() still
-  work as before
-  ([\#22](https://github.com/biometryhub/biometryassist/issues/22)).
+  in preparation for moving to a new backend. No user-facing changes.
+  ([\#102](https://github.com/biometryhub/biometryassist/issues/102))
+- Added strip-plot designs.
+  ([\#134](https://github.com/biometryhub/biometryassist/issues/134))
+- [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
+  can now output the matrix of p-values. This required changing the
+  output object to a list, but printing to the console and
+  [`autoplot()`](https://biometryhub.github.io/biometryassist/reference/autoplot.md)
+  still work as before.
+  ([\#22](https://github.com/biometryhub/biometryassist/issues/22))
 
 ### Minor Changes
 
-- Add interval type ‘none’ for
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  ([\#125](https://github.com/biometryhub/biometryassist/issues/125)).
+- Added interval type `"none"` to
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
+  ([\#125](https://github.com/biometryhub/biometryassist/issues/125))
 - Added a print method for
   [`satab()`](https://biometryhub.github.io/biometryassist/reference/satab.md)
-  to reliably get the same output
-  ([\#133](https://github.com/biometryhub/biometryassist/issues/133)).
+  so its output is consistent.
+  ([\#133](https://github.com/biometryhub/biometryassist/issues/133))
 - Switched from `cowplot` to `patchwork` to speed up
   [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md)
-  (and
-  [`variogram()`](https://biometryhub.github.io/biometryassist/reference/variogram.md))
-  ([\#29](https://github.com/biometryhub/biometryassist/issues/29)).
-- Added and refactored numerous tests throughout to achieve 100% test
-  coverage and speed up tests
+  and
+  [`variogram()`](https://biometryhub.github.io/biometryassist/reference/variogram.md).
+  ([\#29](https://github.com/biometryhub/biometryassist/issues/29))
+- Added and refactored tests throughout to reach 100% test coverage and
+  speed up the test suite.
   ([\#104](https://github.com/biometryhub/biometryassist/issues/104),
+  [\#135](https://github.com/biometryhub/biometryassist/issues/135),
   [\#143](https://github.com/biometryhub/biometryassist/issues/143),
   [\#144](https://github.com/biometryhub/biometryassist/issues/144),
-  [\#135](https://github.com/biometryhub/biometryassist/issues/135),
   [\#148](https://github.com/biometryhub/biometryassist/issues/148))
-- Added asreml downloads for more operating systems and versions
-  ([\#158](https://github.com/biometryhub/biometryassist/issues/158)).
+- Added ASReml-R downloads for more operating systems and versions.
+  ([\#158](https://github.com/biometryhub/biometryassist/issues/158))
 
 ### Bug Fixes
 
-- Fixed a bug where hex colours don’t work with
-  [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md)
-  ([\#124](https://github.com/biometryhub/biometryassist/issues/124)).
-- Fixed a bug where buffers weren’t added to the plot if they are added
-  after initial design creation
-  ([\#123](https://github.com/biometryhub/biometryassist/issues/123)).
-- Fixed a bug in
+- Fixed hex colours not working with
+  [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md).
+  ([\#124](https://github.com/biometryhub/biometryassist/issues/124))
+- Fixed buffers not being plotted when they are added after the design
+  is created.
+  ([\#123](https://github.com/biometryhub/biometryassist/issues/123))
+- Fixed
   [`install_asreml()`](https://biometryhub.github.io/biometryassist/reference/install_asreml.md)
-  where it threw an error with more than one new version
-  ([\#122](https://github.com/biometryhub/biometryassist/issues/122)).
-- Fixed a bug where `calculate_differences()` clashed with package
-  “MuMIn”
-  ([\#131](https://github.com/biometryhub/biometryassist/issues/131)).
+  throwing an error when more than one new version is available.
+  ([\#122](https://github.com/biometryhub/biometryassist/issues/122))
+- Fixed `calculate_differences()` clashing with the MuMIn package.
+  ([\#131](https://github.com/biometryhub/biometryassist/issues/131))
 
 ## biometryassist 1.3.3
 
@@ -289,7 +339,7 @@ CRAN release: 2025-09-15
 
 ### Bug Fixes
 
-- Fixing test issues identified by CRAN after ggplot2 4.0.0 release
+- Fixed test failures reported by CRAN after the ggplot2 4.0.0 release.
 
 ## biometryassist 1.3.2
 
@@ -297,13 +347,12 @@ CRAN release: 2025-09-11
 
 ### Bug Fixes
 
-- Updates to tests and histograms for compatibility with upcoming
+- Updated tests and histograms for compatibility with the upcoming
   ggplot2 release.
-- Fixed a bug where standard errors that were too small would produce
-  plots with missing upper or lower confidence limits due to rounding
-  the SE to zero.
+- Fixed very small standard errors producing plots with missing upper or
+  lower confidence limits, because the SE was rounded to zero.
   ([\#119](https://github.com/biometryhub/biometryassist/issues/119))
-- Fixed a bug that made rotated axis labels overlap the plot area
+- Fixed rotated axis labels overlapping the plot area.
   ([\#113](https://github.com/biometryhub/biometryassist/issues/113))
 
 ## biometryassist 1.3.1
@@ -312,7 +361,7 @@ CRAN release: 2025-07-04
 
 ### Bug Fixes
 
-- Update to ensure compatibility with upcoming ggplot2 release
+- Updated for compatibility with the upcoming ggplot2 release.
   ([\#111](https://github.com/biometryhub/biometryassist/issues/111))
 
 ## biometryassist 1.3.0
@@ -325,46 +374,47 @@ CRAN release: 2025-06-11
   [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md)
   to enable easier expansion to different models in future.
   ([\#100](https://github.com/biometryhub/biometryassist/issues/100))
-- Introduced a new function
-  [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md).
-  An excel file can now be created from a design dataframe, instead of
-  just a graphical plot.
+- New function
+  [`export_design_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_design_to_excel.md)
+  to write a design data frame to an Excel file, rather than only a
+  graphical plot.
   ([\#74](https://github.com/biometryhub/biometryassist/issues/74))
-- Introduced a new comparison interval type in
+- Added a new comparison interval type to
   [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
-  The new option `int.type = 'tukey'` will now create comparison
-  intervals using Tukey’s distribution rather than a *t*-distribution
-  for a regular confidence interval. This has been a point of confusion
-  when intervals don’t overlap but share letters.
+  `int.type = "tukey"` creates comparison intervals using Tukey’s
+  distribution rather than the *t*-distribution of a regular confidence
+  interval. This addresses the confusion when intervals don’t overlap
+  but share letters.
   ([\#66](https://github.com/biometryhub/biometryassist/issues/66))
 
 ### Minor Changes
 
-- Model inputs are now checked for potential transformations that
-  haven’t been supplied in
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
+- [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
+  now checks the model for transformations of the response that haven’t
+  been supplied.
   ([\#83](https://github.com/biometryhub/biometryassist/issues/83))
-- Enabled a `verbose` option for the `quiet` parameter in
+- Added a `"verbose"` option to the `quiet` argument of
   [`install_asreml()`](https://biometryhub.github.io/biometryassist/reference/install_asreml.md)
   to give more detailed output when required.
   ([\#81](https://github.com/biometryhub/biometryassist/issues/81))
-- Added ability to group multiple resplots and variograms into a single
-  grid via a `onepage` argument.
+- Added the ability to group multiple residual plots and variograms into
+  a single grid via a `onepage` argument.
   ([\#73](https://github.com/biometryhub/biometryassist/issues/73))
-- Buffer plots are now implemented within the design data frame, rather
-  than just the plotting logic
+- Buffer plots are now included in the design data frame, rather than
+  only in the plotting logic.
   ([\#68](https://github.com/biometryhub/biometryassist/issues/68))
 
 ### Bug Fixes
 
 - Fixed a bug introduced in v1.2.2 where arguments weren’t passed
-  through properly to asreml.
+  through properly to `asreml()`.
   ([\#98](https://github.com/biometryhub/biometryassist/issues/98))
-- Fixed a bug which broke the messages about deprecated parameters in
-  resplot.
+- Fixed a bug that broke the messages about deprecated arguments in
+  [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md).
   ([\#97](https://github.com/biometryhub/biometryassist/issues/97))
-- Fixed a long-standing bug where logl_test would work if random terms
-  were given in resid.
+- Fixed a long-standing bug where
+  [`logl_test()`](https://biometryhub.github.io/biometryassist/reference/logl_test.md)
+  would run even if random terms were given in `resid`.
   ([\#7](https://github.com/biometryhub/biometryassist/issues/7))
 
 ## biometryassist 1.2.2
@@ -380,28 +430,30 @@ CRAN release: 2025-04-23
 
 ### Minor Changes
 
-- Added ability to produce column plots from
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
+- Added the ability to produce column plots from
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
   ([\#90](https://github.com/biometryhub/biometryassist/issues/90))
-- Add option in multiple_comparisons() to disable letter comparisons
+- Added an option to
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
+  to disable letter comparisons.
   ([\#85](https://github.com/biometryhub/biometryassist/issues/85))
-- Enable custom colour palettes for design plots
+- Enabled custom colour palettes for design plots.
   ([\#84](https://github.com/biometryhub/biometryassist/issues/84))
 
 ### Bug Fixes
 
-- Fixed CRAN warnings due to changes in the sommer package
+- Fixed CRAN warnings caused by changes in the sommer package.
   ([\#89](https://github.com/biometryhub/biometryassist/issues/89))
-- Fixed errors in
+- Fixed errors from
   [`shapiro.test()`](https://rdrr.io/r/stats/shapiro.test.html) within
   [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md)
-  with too many data points
+  when there are too many data points.
   ([\#87](https://github.com/biometryhub/biometryassist/issues/87))
-- Fixed a bug where
+- Fixed
   [`heat_map()`](https://biometryhub.github.io/biometryassist/reference/heat_map.md)
-  didn’t work properly with factor columns
+  not working properly with factor columns.
   ([\#86](https://github.com/biometryhub/biometryassist/issues/86))
-- Split-plot design dataframe doesn’t have the required columns
+- Fixed the split-plot design data frame missing required columns.
   ([\#82](https://github.com/biometryhub/biometryassist/issues/82))
 
 ## biometryassist 1.2.1
@@ -420,27 +472,24 @@ CRAN release: 2024-05-31
 
 ### Major Changes
 
-- Introduced the
+- New functions
   [`summary_graph()`](https://biometryhub.github.io/biometryassist/reference/summary_graph.md)
   ([\#75](https://github.com/biometryhub/biometryassist/issues/75)) and
   [`heat_map()`](https://biometryhub.github.io/biometryassist/reference/heat_map.md)
-  ([\#19](https://github.com/biometryhub/biometryassist/issues/19))
-  functions
-- Enabled arbitrary `row`, `column`, `block` and `treatment` columns to
-  be provided in the
-  [`autoplot.design()`](https://biometryhub.github.io/biometryassist/reference/autoplot.design.md)
-  function, to enable more general plotting of designs.
+  ([\#19](https://github.com/biometryhub/biometryassist/issues/19)).
+- [`autoplot.design()`](https://biometryhub.github.io/biometryassist/reference/autoplot.design.md)
+  now accepts arbitrary `row`, `column`, `block` and `treatment`
+  columns, enabling more general plotting of designs.
   ([\#28](https://github.com/biometryhub/biometryassist/issues/28))
 
 ### Minor Changes
 
-- Implemented the ability to plot designs with buffer plots.
+- Added the ability to plot designs with buffer plots.
   ([\#68](https://github.com/biometryhub/biometryassist/issues/68))
-- Changed
-  [`install_asreml()`](https://biometryhub.github.io/biometryassist/reference/install_asreml.md)
-  to check if there is a later version before downloading.
-- Enabled non-standard evaluation input of column names in
-  [`autoplot.design()`](https://biometryhub.github.io/biometryassist/reference/autoplot.design.md).
+- [`install_asreml()`](https://biometryhub.github.io/biometryassist/reference/install_asreml.md)
+  now checks whether a later version is available before downloading.
+- [`autoplot.design()`](https://biometryhub.github.io/biometryassist/reference/autoplot.design.md)
+  now accepts column names via non-standard evaluation.
 
 ## biometryassist 1.1.3
 
@@ -448,16 +497,18 @@ CRAN release: 2023-07-19
 
 ### Bug Fixes
 
-- Better checking of column names in data provided to
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  to prevent breaking.
+- Improved checking of column names in data provided to
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md),
+  to prevent errors.
   ([\#53](https://github.com/biometryhub/biometryassist/issues/53))
-- Updated install_asreml() to work with ARM chip macOS devices.
+- Updated
+  [`install_asreml()`](https://biometryhub.github.io/biometryassist/reference/install_asreml.md)
+  to work on ARM-based macOS devices.
   ([\#54](https://github.com/biometryhub/biometryassist/issues/54))
-- Wrote a vignette with instructions for installing ASReml-R.
+- Added a vignette with instructions for installing ASReml-R.
   ([\#55](https://github.com/biometryhub/biometryassist/issues/55))
-- Fixed variogram to enable it to work with dsum models (i.e. MET
-  models).
+- [`variogram()`](https://biometryhub.github.io/biometryassist/reference/variogram.md)
+  now works with `dsum()` models (i.e. MET models).
   ([\#61](https://github.com/biometryhub/biometryassist/issues/61))
 
 ## biometryassist 1.1.2
@@ -466,16 +517,17 @@ CRAN release: 2022-11-25
 
 ### Bug Fixes
 
-- Fixed a bug introduced due to a change in names by `predictmeans()`.
+- Fixed a bug introduced by a change in names in `predictmeans()`.
   ([\#50](https://github.com/biometryhub/biometryassist/issues/50))
-- Added a check for missing `ar1()` component in
+- Added a check for a missing `ar1()` component in
   [`variogram()`](https://biometryhub.github.io/biometryassist/reference/variogram.md).
   ([\#49](https://github.com/biometryhub/biometryassist/issues/49))
-- Added an error check for terms provided in the wrong order to
+- Added an error check for terms provided to
   [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  via `classify`.
+  in the wrong order via `classify`.
   ([\#48](https://github.com/biometryhub/biometryassist/issues/48))
-- Checked if model needs the `present` argument passed to
+- [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
+  now checks whether the model needs the `present` argument passed to
   `predict.asreml()`.
   ([\#41](https://github.com/biometryhub/biometryassist/issues/41))
 
@@ -486,40 +538,36 @@ CRAN release: 2022-10-27
 ### Minor Changes
 
 - [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  now accepts power transformations and automatically back-transforms.
-  It gains a new argument `power` to provide the transformation power
-  applied in the model to undo. This enables more general Box-Cox
-  transformations.
+  now accepts power transformations and automatically back-transforms
+  them. Its new `power` argument gives the transformation power applied
+  in the model, enabling more general Box-Cox transformations.
   ([\#36](https://github.com/biometryhub/biometryassist/issues/36))
 - [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  no longer produces an error when the `trans` argument is supplied and
-  `offset` is not. It now produces a warning and sets `offset` to 0 when
-  not provided.
+  no longer errors when the `trans` argument is supplied without
+  `offset`. It now gives a warning and sets `offset` to 0.
   ([\#37](https://github.com/biometryhub/biometryassist/issues/37))
-- Added an option to turn off the start up message and version check.
-  Add `options(biometryassist.check = FALSE)` to your .Rprofile file to
-  disable. Partially fixes
+- Added an option to turn off the startup message and version check: add
+  `options(biometryassist.check = FALSE)` to your `.Rprofile` file.
+  Partially fixes
   [\#6](https://github.com/biometryhub/biometryassist/issues/6).
-- Enabled new colour-blind friendly palettes
+- Added new colour-blind friendly palettes.
   ([\#39](https://github.com/biometryhub/biometryassist/issues/39))
 
 ### Bug Fixes
 
-- Updated the required version of rlang (\>=1.0.0)
-- Fixed a bug that didn’t allow labels and the x axis to be rotated
-  independently for
-  [`autoplot.mct()`](https://biometryhub.github.io/biometryassist/reference/autoplot.mct.md)
-  ([\#35](https://github.com/biometryhub/biometryassist/issues/35))
-- Fixed an issue where treatment columns were not determined correctly
+- Updated the required version of rlang (\>= 1.0.0).
+- Fixed labels and the x-axis not being able to be rotated independently
   in
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
+  [`autoplot.mct()`](https://biometryhub.github.io/biometryassist/reference/autoplot.mct.md).
+  ([\#35](https://github.com/biometryhub/biometryassist/issues/35))
+- Fixed treatment columns not being determined correctly in
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
   ([\#33](https://github.com/biometryhub/biometryassist/issues/33))
-- Fixed a problem with variograms displaying grey values where `NA`s
-  have been produced.
-  ([\#24](https://github.com/biometryhub/biometryassist/issues/24) and
+- Fixed variograms displaying grey values where `NA`s were produced.
+  ([\#24](https://github.com/biometryhub/biometryassist/issues/24),
   [\#25](https://github.com/biometryhub/biometryassist/issues/25))
-- Fixed some warnings that would be introduced with the forthcoming
-  version of ggplot2
+- Fixed warnings that would have been introduced by the forthcoming
+  version of ggplot2.
   ([\#42](https://github.com/biometryhub/biometryassist/issues/42))
 
 ## biometryassist 1.1.0
@@ -546,24 +594,24 @@ CRAN release: 2022-04-14
 - [`resplt()`](https://biometryhub.github.io/biometryassist/reference/biometryassist-deprecated.md)
   has been deprecated in favour of
   [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md)
-  and will be removed in a future version
-  ([\#20](https://github.com/biometryhub/biometryassist/issues/20)).
-- Warnings about lack of convergence are no longer output in
-  [`logl_test()`](https://biometryhub.github.io/biometryassist/reference/logl_test.md).
+  and will be removed in a future version.
+  ([\#20](https://github.com/biometryhub/biometryassist/issues/20))
+- [`logl_test()`](https://biometryhub.github.io/biometryassist/reference/logl_test.md)
+  no longer outputs warnings about lack of convergence.
   ([\#17](https://github.com/biometryhub/biometryassist/issues/17))
 
 ### Bug Fixes
 
-- Aliased levels are printed properly in
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
-  now. ([\#14](https://github.com/biometryhub/biometryassist/issues/14))
-- R.param and G.param are removed from the `asreml()` call on
+- Aliased levels are now printed properly in
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
+  ([\#14](https://github.com/biometryhub/biometryassist/issues/14))
+- `R.param` and `G.param` are removed from the `asreml()` call shown by
   [`resplot()`](https://biometryhub.github.io/biometryassist/reference/resplot.md)
   if not explicitly provided.
   ([\#21](https://github.com/biometryhub/biometryassist/issues/21))
-- Fixed a bug where
+- Fixed
   [`install_asreml()`](https://biometryhub.github.io/biometryassist/reference/install_asreml.md)
-  would not work on macOS Monterey.
+  not working on macOS Monterey.
   ([\#16](https://github.com/biometryhub/biometryassist/issues/16))
 
 ## biometryassist 1.0.0
@@ -573,11 +621,11 @@ CRAN release: 2022-01-28
 ### Minor Changes
 
 - `mct.out()` has been renamed to
-  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md)
+  [`multiple_comparisons()`](https://biometryhub.github.io/biometryassist/reference/multiple_comparisons.md).
 - `logl.test()` has been renamed to
-  [`logl_test()`](https://biometryhub.github.io/biometryassist/reference/logl_test.md)
+  [`logl_test()`](https://biometryhub.github.io/biometryassist/reference/logl_test.md).
 - `des.info()` has been renamed to
-  [`des_info()`](https://biometryhub.github.io/biometryassist/reference/des_info.md)
+  [`des_info()`](https://biometryhub.github.io/biometryassist/reference/des_info.md).
 
 ### Previous versions
 

@@ -72,8 +72,8 @@ design generators, then enriches the result.
   variation.
 - `R/create_buffers.R` (`add_buffers`) - adds buffer plots
   (edge/rows/columns/blocks) to a design layout.
-- `R/export_excel.R` (`export_design_to_excel`) - writes a design to a
-  styled workbook.
+- `R/export_design_to_excel.R` (`export_design_to_excel`) - writes a
+  design to a styled workbook.
 - [`design()`](https://biometryhub.github.io/biometryassist/reference/design.md)
   returns a list of class `design` containing `$design` (data frame),
   `$plot.des` (ggplot/patchwork), `$satab`, and optionally `$seed`.

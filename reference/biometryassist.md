@@ -34,6 +34,8 @@ Other contributors:
 
 - Michael Mumford \[contributor\]
 
+- William Pincombe \[contributor\]
+
 - Adelaide University (https://adelaide.edu.au/) \[copyright holder,
   funder\]
 

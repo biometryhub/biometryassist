@@ -13,7 +13,7 @@
 
     <a class="navbar-brand me-2" href="index.html">biometryassist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -27,6 +27,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/installing-asreml-r.html">Installing ASReml-R</a></li>
     <li><a class="dropdown-item" href="articles/choosing-multiple-comparisons.html">Choosing and interpreting multiple comparisons</a></li>
     <li><a class="dropdown-item" href="articles/plot_annotation.html">Adding Orientation Arrows and Annotations to Field Layout Plots</a></li>
+    <li><a class="dropdown-item" href="articles/variogram.html">Model Fitting Using the Sample Variogram</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -89,7 +90,7 @@
 <p>The package centers on two workflows: <strong>experimental design generation</strong> and <strong>post-model analysis/visualisation</strong>. Exported functions are listed in <code>NAMESPACE</code> (auto-generated — do not hand-edit).</p>
 <div class="section level3">
 <h3 id="design-workflow-design">Design workflow (<code>design()</code>)<a class="anchor" aria-label="anchor" href="#design-workflow-design"></a></h3>
-<p><code>R/design.R</code> → <code><a href="reference/design.html">design()</a></code> is the main entry point. It dispatches by <code>type</code> (<code>crd</code>, <code>rcbd</code>, <code>lsd</code>, <code>split</code>, <code>strip</code>, or <code>crossed:&lt;base&gt;</code>) to the underlying <code>agricolae</code> design generators, then enriches the result. - <code>R/design_helpers.R</code> — internal helpers (<code>des_info</code>, <code>get_design_info</code>, etc.) that augment the raw <code>agricolae</code> design object with row/column layout. - <code>R/satab.R</code> — builds the skeletal ANOVA table (<code>satab</code> object, an S3 class with a <code>print</code> method) describing the design’s sources of variation. - <code>R/create_buffers.R</code> (<code>add_buffers</code>) — adds buffer plots (edge/rows/columns/blocks) to a design layout. - <code>R/export_excel.R</code> (<code>export_design_to_excel</code>) — writes a design to a styled workbook. - <code><a href="reference/design.html">design()</a></code> returns a list of class <code>design</code> containing <code>$design</code> (data frame), <code>$plot.des</code> (ggplot/patchwork), <code>$satab</code>, and optionally <code>$seed</code>. Plotting is done via the <code>autoplot.design</code> S3 method.</p>
+<p><code>R/design.R</code> → <code><a href="reference/design.html">design()</a></code> is the main entry point. It dispatches by <code>type</code> (<code>crd</code>, <code>rcbd</code>, <code>lsd</code>, <code>split</code>, <code>strip</code>, or <code>crossed:&lt;base&gt;</code>) to the underlying <code>agricolae</code> design generators, then enriches the result. - <code>R/design_helpers.R</code> — internal helpers (<code>des_info</code>, <code>get_design_info</code>, etc.) that augment the raw <code>agricolae</code> design object with row/column layout. - <code>R/satab.R</code> — builds the skeletal ANOVA table (<code>satab</code> object, an S3 class with a <code>print</code> method) describing the design’s sources of variation. - <code>R/create_buffers.R</code> (<code>add_buffers</code>) — adds buffer plots (edge/rows/columns/blocks) to a design layout. - <code>R/export_design_to_excel.R</code> (<code>export_design_to_excel</code>) — writes a design to a styled workbook. - <code><a href="reference/design.html">design()</a></code> returns a list of class <code>design</code> containing <code>$design</code> (data frame), <code>$plot.des</code> (ggplot/patchwork), <code>$satab</code>, and optionally <code>$seed</code>. Plotting is done via the <code>autoplot.design</code> S3 method.</p>
 </div>
 <div class="section level3">
 <h3 id="analysis--visualisation-workflow">Analysis &amp; visualisation workflow<a class="anchor" aria-label="anchor" href="#analysis--visualisation-workflow"></a></h3>

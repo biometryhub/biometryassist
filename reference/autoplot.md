@@ -20,21 +20,30 @@ which are documented alongside their respective functions.
 
 ``` r
 autoplot(object, ...)
+
+# S3 method for class 'compare_transformations'
+autoplot(object, ...)
 ```
 
 ## Arguments
 
 - object:
 
-  An object created by `biometryassist`. Methods are provided for the
-  `mct`, `design`, `pairwise_comparisons` and `reference_comparisons`
-  classes.
+  A `compare_transformations` object, as produced by
+  [`compare_transformations()`](https://biometryhub.github.io/biometryassist/reference/compare_transformations.md).
+  With a Box-Cox profile, plots the profile log-likelihood against the
+  power with its confidence interval shaded, named power transformations
+  marked, and other transformations as horizontal reference lines.
+  Otherwise, plots the log-likelihood of each transformation, shading
+  those not clearly distinguishable from the best.
 
 - ...:
 
   Arguments passed to the individual `autoplot` methods.
 
 ## Value
+
+A `ggplot2` object.
 
 A `ggplot2` object.
 

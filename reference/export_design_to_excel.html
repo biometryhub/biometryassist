@@ -15,7 +15,7 @@ and exports to Excel with optional colour coding by treatment."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">biometryassist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,7 @@ and exports to Excel with optional colour coding by treatment."><meta property="
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/installing-asreml-r.html">Installing ASReml-R</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-multiple-comparisons.html">Choosing and interpreting multiple comparisons</a></li>
     <li><a class="dropdown-item" href="../articles/plot_annotation.html">Adding Orientation Arrows and Annotations to Field Layout Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/variogram.html">Model Fitting Using the Sample Variogram</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -42,7 +43,7 @@ and exports to Excel with optional colour coding by treatment."><meta property="
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.svg" class="logo" alt=""><h1>Export Experimental Design Layout to Excel</h1>
-      <small class="dont-index">Source: <a href="https://github.com/biometryhub/biometryassist/blob/main/R/export_excel.R" class="external-link"><code>R/export_excel.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/biometryhub/biometryassist/blob/main/R/export_design_to_excel.R" class="external-link"><code>R/export_design_to_excel.R</code></a></small>
       <div class="d-none name"><code>export_design_to_excel.Rd</code></div>
     </div>
 
@@ -117,15 +118,15 @@ then exports to Excel with formatting and optional colour coding.</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Export with default colours</span></span></span>
 <span class="r-in"><span><span class="fu">export_design_to_excel</span><span class="op">(</span><span class="va">my_design</span>, <span class="va">file</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Excel file saved as: /tmp/RtmpO2ArSp/file1f1b3a9b38de.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Excel file saved as: /tmp/RtmpnvZkFn/file21c45eb9bde.xlsx</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Export without colours</span></span></span>
 <span class="r-in"><span><span class="fu">export_design_to_excel</span><span class="op">(</span><span class="va">my_design</span>, <span class="va">file</span>, palette <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Excel file saved as: /tmp/RtmpO2ArSp/file1f1b3a9b38de.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Excel file saved as: /tmp/RtmpnvZkFn/file21c45eb9bde.xlsx</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Export with custom palette</span></span></span>
 <span class="r-in"><span><span class="fu">export_design_to_excel</span><span class="op">(</span><span class="va">my_design</span>, <span class="va">file</span>, palette <span class="op">=</span> <span class="st">"viridis"</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Excel file saved as: /tmp/RtmpO2ArSp/file1f1b3a9b38de.xlsx</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Excel file saved as: /tmp/RtmpnvZkFn/file21c45eb9bde.xlsx</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

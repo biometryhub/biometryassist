@@ -25,7 +25,7 @@ comparison shares the same reference."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">biometryassist</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.5.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,7 @@ comparison shares the same reference."><meta property="og:image" content="https:
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/installing-asreml-r.html">Installing ASReml-R</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-multiple-comparisons.html">Choosing and interpreting multiple comparisons</a></li>
     <li><a class="dropdown-item" href="../articles/plot_annotation.html">Adding Orientation Arrows and Annotations to Field Layout Plots</a></li>
+    <li><a class="dropdown-item" href="../articles/variogram.html">Model Fitting Using the Sample Variogram</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -184,8 +185,10 @@ interval around each mean showing the (adjusted) confidence interval for the
 difference from the reference — so the interval clears the reference line
 exactly when the comparison is significant (with <code>adjust = "dunnett"</code>).
 Faceted by the <code>by</code> variable(s) when present. Significant comparisons are
-flagged with an asterisk (<code>*</code>), prefixed to the y-axis label when unfaceted
-or beside the interval when faceted.</p>
+flagged with an asterisk (<code>*</code>) — at the left edge of the panel beside the
+level's label when unfaceted, or beside the interval when faceted. It is
+drawn as a plot layer, so the y-axis labels can be restyled with
+<code><a href="https://ggplot2.tidyverse.org/reference/scale_discrete.html" class="external-link">ggplot2::scale_y_discrete()</a></code> without losing it.</p>
 <p>A <code>data.frame</code> of class <code>reference_comparisons</code> with one row per
 (group × non-reference level) and columns: any <code>by</code> column(s), <code>level1</code>,
 <code>level2</code> (the reference), <code>comparison</code>, <code>estimate</code>, <code>level1.mean</code>,

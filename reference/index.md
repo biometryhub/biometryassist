@@ -34,10 +34,15 @@ Functions to help with the analysis of experiments.
   [`reference_comparisons()`](https://biometryhub.github.io/biometryassist/reference/reference_comparisons.md)
   [`print(`*`<reference_comparisons>`*`)`](https://biometryhub.github.io/biometryassist/reference/reference_comparisons.md)
   : Compare predicted means against a single reference (control) level
+- [`compare_transformations()`](https://biometryhub.github.io/biometryassist/reference/compare_transformations.md)
+  [`print(`*`<compare_transformations>`*`)`](https://biometryhub.github.io/biometryassist/reference/compare_transformations.md)
+  : Compare transformations of the response of an ASReml-R model
 - [`variogram()`](https://biometryhub.github.io/biometryassist/reference/variogram.md)
   : Display variogram plots for spatial models
 - [`logl_test()`](https://biometryhub.github.io/biometryassist/reference/logl_test.md)
   : Conduct a log-likelihood test for comparing terms in ASReml-R models
+- [`export_comparisons_to_excel()`](https://biometryhub.github.io/biometryassist/reference/export_comparisons_to_excel.md)
+  : Export Comparison Results to an Excel Workbook
 
 ## Utilities
 
